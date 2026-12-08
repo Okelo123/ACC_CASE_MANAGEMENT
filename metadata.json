@@ -1,0 +1,6 @@
+{
+  "name": "ACC Case Management & Legal Integrity Portal",
+  "description": "Bilingual citizen complaint intake, LSK advocate verification, and Human-in-the-Loop statutory triage portal for the Advocates Complaints Commission (Kenya).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

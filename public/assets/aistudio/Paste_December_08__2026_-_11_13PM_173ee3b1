@@ -1,0 +1,387 @@
+ACC AI-Powered Case Management System (CMS) — Technical Execution Blueprint
+KISP × GDSAI 2026 Hackathon — "Accountability & Justice Rebooted: Building a Legal Integrity System for Kenya"
+
+Parameter
+Specification
+Target Institution
+Advocates Complaints Commission (ACC), Office of the Attorney General & Department of Justice
+Competition
+KISP × GDSAI 2026 Hackathon (Strathmore University @iLabAfrica Centre)
+Submission Deadline
+11 December 2026 (Top 10 Announcement: 18 December 2026)
+Prize Pool
+Grants of up to KES 700,000
+Team Structure
+Technical Lead (Software Engineer 1), Co-Software Engineer (Software Engineer 2), Law School Research & Compliance Team
+
+1. Executive Overview & Statutory Context
+The Advocates Complaints Commission (ACC) is established under Section 53(1) of the Advocates Act (Cap 16) to receive and enquire into complaints of professional misconduct against advocates, law firms, or their employees, promote reconciliation through Alternative Dispute Resolution (ADR), prosecute serious misconduct before the Advocates Disciplinary Tribunal (ADT), issue Certificates of Good Standing, and provide integrity vetting for public office appointments.
+
+In October 2026, ACC Chairperson Moses Cheboi highlighted that many Kenyans remain unaware of the ACC, mistakenly report advocate misconduct to chiefs or churches, struggle to identify unlicensed masqueraders, and face friction submitting static English/Kiswahili PDF Help Forms and unstructured evidence (M-Pesa statements, receipts, IDs, court orders) under the current ACC Complaints Procedure.
+
+The core design principle of this platform is Human-in-the-Loop AI. The architecture automates bilingual intake, deterministic jurisdiction and Law Society of Kenya (LSK) status validation, multimodal evidence extraction, and statutory triage recommendations, while keeping all final legal dispositions strictly with authenticated ACC officers under an immutable audit log.
+2. Target Users & Core Use Cases
+User Persona
+Primary Goal
+Core Use Cases
+Citizen / Complainant (and third-party filers)
+Get free, accessible redress without travelling to Nairobi or decoding legal jargon.
+File complaints in English or Kiswahili; verify if a lawyer is licensed (catch masqueraders); upload M-Pesa/document photos; track case status via web or SMS/USSD/ Whatsapp
+ACC Review & Investigation Officer (State Counsel)
+Rapidly assess complaint merits, issue formal statutory explanation letters to advocates, and route matters to IHADR or Prosecution.
+Review AI chronological briefs; verify extracted evidence & missing-document flags; approve or override AI triage recommendations (Redirect, IHADR, or Investigation/Prosecution); issue formal explanation letters to advocates; request clarifications from parties.
+IHADR Mediator (In-House ADR Division)
+Resolve service-level disputes (communication breakdowns, minor delays, fee misunderstandings) amicably without clogging the Tribunal.
+Review settlement-ready cases; inspect neutral AI issue summaries; record signed settlement agreements and close files.
+ACC Prosecutor (ADT Liaison)
+Build airtight charge bundles for serious misconduct, file causes before the ADT, appear at plea and hearing, and enforce sentence compliance.
+Review evidence timelines linked to Advocates Act (Cap 16) sections; draft Affidavits of Charge; file formal complaints at the ADT to secure a Disciplinary Cause/Case Number; appear at plea and hearing; track compliance with ADT Sentences and Orders.
+Commission Leadership & Vetting Officer
+Monitor systemic misconduct, enforce SLAs, and uphold public-office integrity.
+Track county/category complaint trends and overdue SLAs; view repeat-offender alerts by advocate/firm; run instant integrity checks for Certificates of Good Standing.
+
+3. System Architecture & Recommended Zero-Cost Stack
+Static site builders such as Google Sites are entirely unsuited for modern legal workflows. They lack native relational database engines, role-based access control, secure server-side execution for safeguarding external API keys, real-time file upload parsing, and immutable transaction audit logging.
+
+To fulfill the hackathon requirements efficiently without deployment overhead, the system leverages a unified, zero-cost architecture:
+
+Frontend + Secure Backend API (Single Repository): Next.js (App Router, TypeScript, Tailwind CSS) deployed on Vercel. Server-side Route Handlers (src/app/api/) keep sensitive tokens and the Gemini API key hidden from client bundles, while git integrations provide continuous deployment of the live demo.
+Database, File Storage & Auth: Supabase free tier providing managed PostgreSQL with pgvector, encrypted S3-compatible Object Storage (evidence bucket) for sensitive uploads, and native Role-Based Access Control (RBAC).
+AI Intelligence Layer: Gemini API (@google/genai SDK) managed via Google AI Studio (aistudio.google.com). While personal Gemini subscriptions provide developer productivity, the deployed production instance connects via the Google AI Studio runtime key. A single multimodal model handles English and Kiswahili intake, native image/PDF OCR, entity extraction, and strict JSON structured output.
+End-to-End Request & Processing Flow
+Multi-Channel Intake & Edge Security: Citizens submit complaints via a responsive web portal or an SMS/USSD gateway stub (designed for Africa's Talking integration). Edge middleware executes deterministic PII tokenization, masking National IDs, telephone numbers, and M-Pesa transaction identifiers before payload processing, aligning directly with Kenya Data Protection Act (DPA) 2019 principles.
+Deterministic Pre-Screening & Admissibility Gates: Prior to LLM invocation, an LSK Advocate Roll Adapter validates the respondent against known practicing statuses (active, inactive, struck_off, or unregistered_suspect). Next, deterministic admissibility rules evaluate Help Form Item 11(i) to check whether the advocate has commenced court proceedings against the complainant for unpaid legal fees (barring ACC intervention until resolved), verify third-party authorization requirements (Items 6–7), enforce jurisdictional boundaries redirecting Judicial Officers to the JSC or State Counsel issues to the PSC, and apply the Fee-Dispute Boundary Rule: distinguish between fee-related professional misconduct (handled by ACC under SOPPEC-4: undercutting, unjustifiable overcharging, misleading scale fees, contingent/champerty fees, lack of written engagement terms) vs. pure cost-assessment disputes (ascertaining the exact amount of costs payable/receivable, which is not a disciplinary offence and is redirected to High Court Taxation under the Advocates Remuneration Order).
+Multimodal Evidence Extraction & Legal Triage: Submitted documents are streamed to Supabase Storage and dispatched to the Gemini API alongside statutory prompts grounded in the Advocates Act (Cap 16), the ACC (Structure and Procedure) Rules 2003, and the LSK Code of Standards of Professional Practice and Ethical Conduct (Gazette Notice No. 5212 of 2017). The model classifies complaints directly into the official 12-standard LSK SOPPEC taxonomy (SOPPEC-1 through SOPPEC-12), distinguishes "professional misconduct" (s. 60(1) Advocates Act) from "unsatisfactory professional conduct" (Para 13 of the Code), and returns structured JSON designating the case track (REJECT_OR_REDIRECT, ADR_RECONCILIATION, or INVESTIGATION_TO_ADT), matched SOPPEC codes, fee dispute routing, algorithmic confidence, missing-document requirements, bilingual summaries, and statutory citations.
+Human-in-the-Loop Workbench & Immutable Audit Log: Model outputs function strictly as advisory recommendations. State transitions follow ACC's statutory divisions (RECEIVED -> UNDER_REVIEW -> AWAITING_ADVOCATE_RESPONSE -> IHADR_MEDIATION / PROSECUTION_ADT -> ADT_HEARING_AND_COMPLIANCE -> REJECTED_CLOSED / RESOLVED). State modifications require authenticated officer action (Approve or Override with a mandatory justification string) and append an immutable event to audit_logs, satisfying Fair Administrative Action Act standards.
+Entity-Linked Integrity Graph: Filed complaints bind directly to an advocate identity (advocate_id). The system calculates rolling complaint frequencies to highlight repeat-offender risks and delivers instant vetting summaries for public-office clearances.
+Architectural Options & Trade-Offs
+Decision Area
+Option A: 4-Day Hackathon MVP
+Option B: Production OAG Target
+Decision & Rationale
+Core Stack & Hosting
+Next.js + Vercel + Supabase (Postgres/pgvector/Storage).
+Kubernetes / Kenya Government Cloud (Konza / on-prem OAG servers).
+Build Option A for speed and zero DevOps friction; present Option B on deployment architecture slide.
+LLM & Data Privacy (DPA 2019)
+Hosted Gemini API behind regex/NER PII-masking proxy.
+Self-hosted open-weight models inside OAG VPC (zero data leaves Kenya).
+Build Option A with live PII redaction demo; architect LLM client as a swappable provider interface.
+Legal Grounding
+Curated section-level Cap 16 & ACC Rules context / pgvector RAG.
+Hybrid search (BM25 + vector) over full Cap 16, ADT precedents, and High Court appeals.
+Use section-level structured chunks so every citation maps verbatim to an exact section number.
+External Integrations (LSK & SMS)
+Seeded mock LSK directory (20–30 sample advocates) + simulated SMS feed / Africa's Talking Sandbox.
+Live LSK Advocates Search Portal API, eCitizen/IPRS ID verification, live USSD shortcode.
+Build behind clean adapter interfaces (LSKAdapter, NotificationAdapter) for clean production swap.
+Evidence OCR
+Direct multimodal Gemini vision with strict JSON schema.
+Dedicated layout OCR (PaddleOCR / Azure Doc Intelligence) + LLM reasoning.
+Use direct multimodal Gemini vision—superior accuracy on messy M-Pesa screenshots and Kiswahili photos.
+
+4. Core Database Schema (Supabase / PostgreSQL)
+
+
+-- Enable UUID and vector extensions
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+CREATE EXTENSION IF NOT EXISTS "vector";
+
+-- 1. USERS & ACCESS CONTROL
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    role VARCHAR(30) NOT NULL CHECK (role IN ('complainant', 'state_counsel', 'ihadr_mediator', 'prosecutor', 'admin')),
+    full_name VARCHAR(255) NOT NULL,
+    preferred_lang VARCHAR(10) DEFAULT 'en' CHECK (preferred_lang IN ('en', 'sw')),
+    phone VARCHAR(20),
+    email VARCHAR(255) UNIQUE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW())
+);
+
+-- 2. ADVOCATES DIRECTORY (LSK MIRROR)
+CREATE TABLE advocates (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    lsk_p_number VARCHAR(50) UNIQUE,
+    full_name VARCHAR(255) NOT NULL,
+    firm_name VARCHAR(255),
+    pc_status VARCHAR(30) NOT NULL CHECK (pc_status IN ('active', 'inactive', 'struck_off', 'unregistered_suspect')),
+    risk_score NUMERIC(3, 2) DEFAULT 0.00,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW())
+);
+
+-- 3. CASES MASTER TABLE
+CREATE TABLE cases (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    file_ref_no VARCHAR(50) UNIQUE NOT NULL,
+    tracking_code VARCHAR(20) UNIQUE NOT NULL,
+    complainant_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    advocate_id UUID REFERENCES advocates(id) ON DELETE SET NULL,
+    respondent_name_raw VARCHAR(255) NOT NULL,
+    complaint_text TEXT NOT NULL,
+    language VARCHAR(10) DEFAULT 'en',
+    status VARCHAR(50) DEFAULT 'RECEIVED' CHECK (status IN ('RECEIVED', 'UNDER_REVIEW', 'AWAITING_ADVOCATE_RESPONSE', 'IHADR_MEDIATION', 'PROSECUTION_ADT', 'ADT_HEARING_AND_COMPLIANCE', 'REJECTED_CLOSED', 'RESOLVED')),
+    ai_recommended_track VARCHAR(50) CHECK (ai_recommended_track IN ('REJECT_OR_REDIRECT', 'ADR_RECONCILIATION', 'INVESTIGATION_TO_ADT')),
+    officer_assigned_track VARCHAR(50),
+    is_third_party_filing BOOLEAN DEFAULT FALSE,
+    authorization_letter_url TEXT,
+    matter_category VARCHAR(30) DEFAULT 'general' CHECK (matter_category IN ('general', 'succession', 'road_accident', 'conveyancing', 'other')),
+    prior_written_complaint BOOLEAN DEFAULT FALSE,
+    advocate_sued_for_fees VARCHAR(20) DEFAULT 'unknown' CHECK (advocate_sued_for_fees IN ('yes', 'no', 'unknown')),
+    new_advocate_contact_consent BOOLEAN DEFAULT FALSE,
+    desired_remedies TEXT[] DEFAULT ARRAY[]::TEXT[],
+    structured_matter_details JSONB DEFAULT '{}'::jsonb,
+    declaration_signed_at TIMESTAMP WITH TIME ZONE,
+    adt_cause_number VARCHAR(50),
+    advocate_response_due_at TIMESTAMP WITH TIME ZONE, -- Discretionarily set by reviewing State Counsel upon issuing inquiry letter (no fixed statutory window)
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW()),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW())
+);
+
+-- 4. EVIDENCE REPOSITORY
+CREATE TABLE evidence_files (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    case_id UUID NOT NULL REFERENCES cases(id) ON DELETE CASCADE,
+    doc_type VARCHAR(50),
+    storage_url TEXT NOT NULL,
+    ocr_text TEXT,
+    extracted_entities_json JSONB DEFAULT '{}'::jsonb,
+    is_verified BOOLEAN DEFAULT FALSE,
+    uploaded_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW())
+);
+
+-- 5. AI TRIAGE ASSESSMENTS
+CREATE TABLE ai_assessments (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    case_id UUID NOT NULL REFERENCES cases(id) ON DELETE CASCADE,
+    summary_en TEXT NOT NULL,
+    summary_sw TEXT NOT NULL,
+    misconduct_categories TEXT[] DEFAULT ARRAY[]::TEXT[],
+    soppec_codes TEXT[] DEFAULT ARRAY[]::TEXT[], -- LSK Code of Conduct standards (e.g., 'SOPPEC-4', 'SOPPEC-5')
+    fee_dispute_route VARCHAR(30) CHECK (fee_dispute_route IN ('acc_misconduct', 'high_court_taxation', 'not_applicable')),
+    cited_statutes_json JSONB DEFAULT '[]'::jsonb,
+    missing_docs TEXT[] DEFAULT ARRAY[]::TEXT[],
+    confidence NUMERIC(3, 2) NOT NULL,
+    model_version VARCHAR(50) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW())
+);
+
+-- 6. IMMUTABLE TRANSACTION AUDIT LOG
+CREATE TABLE audit_logs (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    case_id UUID NOT NULL REFERENCES cases(id) ON DELETE CASCADE,
+    actor_id UUID REFERENCES users(id),
+    action VARCHAR(100) NOT NULL,
+    previous_state VARCHAR(50),
+    new_state VARCHAR(50),
+    override_reason TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE('utc', NOW())
+);
+5. API Contract & AI Structured Output Schema
+The system implements four Next.js Route Handlers (src/app/api/) enforcing data validation, isolation of business logic, and resilient error recovery:
+
+POST /api/verify-advocate: Accepts { query: string } matching either a practitioner's full name or LSK admission number (P.105/...). Returns the matched profile, current practicing status (pc_status), and automated warning banners if the respondent is marked inactive, struck_off, or unregistered_suspect.
+POST /api/submit-case: Accepts multipart payload containing complainant demographics, complaint narrative, language flag, and evidence binary payloads. Uploads assets to Supabase Storage, passes masked text and images to Gemini via structured schema output, populates cases, evidence_files, and ai_assessments, and returns { file_ref_no, tracking_code, missing_docs, status }. If the LLM call times out or returns confidence < 0.65, it automatically falls back to PENDING_MANUAL_REVIEW without halting file registration.
+GET /api/cases/[ref]: Public and officer lookup endpoint keyed by tracking code or reference string. Delivers chronological milestone steps, sanitized stage updates, missing-evidence requests, and dispatch logs for SMS delivery.
+POST /api/officer-decision: Authenticated mutation endpoint taking { case_id: string, action: string, assigned_track: string, override_reason?: string, adt_cause_number?: string }. Validates strict state transitions, triggers AI-drafted Notices to Advocates (when moving to AWAITING_ADVOCATE_RESPONSE) or AI-drafted Affidavits of Charge (when escalating to PROSECUTION_ADT), logs adt_cause_number and Sentence/Order compliance milestones, updates target records in cases, and appends an immutable transaction record to audit_logs.
+Structured AI Output Schema (ai_assessments Payload)
+
+{
+  "recommended_track": "INVESTIGATION_TO_ADT | ADR_RECONCILIATION | REJECT_OR_REDIRECT",
+  "confidence": 0.91,
+  "jurisdiction_valid": true,
+  "redirect_institution": null,
+  "matter_category": "road_accident | succession | conveyancing | general",
+  "admissibility_flags": {
+    "advocate_sued_for_fees": false,
+    "third_party_authorization_needed": false
+  },
+  "summary_en": "Concise chronological summary in English...",
+  "summary_sw": "Muhtasari mfupi kwa Kiswahili...",
+  "misconduct_categories": [
+    "Misappropriation of Client Funds",
+    "Failure to Account"
+  ],
+  "extracted_entities": {
+    "advocate_name": "Jane Doe",
+    "amount_kes": 150000,
+    "key_dates": [
+      "2026-08-14",
+      "2026-10-02"
+    ],
+    "detected_doc_types": [
+      "M-Pesa Statement",
+      "Instruction Letter"
+    ]
+  },
+  "missing_docs": [
+    "Copy of National ID"
+  ],
+  "cited_statutes": [
+    {
+      "statute": "Advocates Act (Cap 16)",
+      "section": "Section 53(4)",
+      "relevance": "Empowers ACC to investigate and refer serious professional misconduct to the ADT."
+    }
+  ]
+}
+Official AI Triage & Charge Taxonomy (LSK SOPPEC-1 to SOPPEC-12, Gazette Notice No. 5212 of 2017)
+
+SOPPEC Code & Offence
+Statutory & Regulatory Basis
+Triage & Charge Indicators
+SOPPEC-1: Practicing Certificate Requirement
+Advocates Act ss. 9, 31, 33, 34, 37, 39–41
+Practicing without a valid annual PC; lending name to unqualified persons; employing struck-off/suspended advocates. Note: Unqualified masqueraders are referred to LSK Compliance & Police (not ACC discipline).
+SOPPEC-2: Unauthorized Advertising & Marketing
+Advocates Act s. 38; Advocates (Practice) Rules r. 2; Advocates (Marketing and Advertising) Rules (LN 42/2014) r. 10
+Touting, soliciting business, misleading ads, or converting media appearances into marketing.
+SOPPEC-3: Competence, Diligence & Client Care
+Constitution Art. 46(1); Advocates Act s. 13; Advocates (CPD) Rules (LN 43/2014) r. 11; Professional Indemnity Regs 2004
+Neglecting briefs, unexplained delay (>1 year), failure to update client, rudeness, withdrawing without notice, or failing to hand over files upon discharge.
+SOPPEC-4: Professional Fees (Undercutting & Overcharging)
+Advocates Act s. 36; Advocates (Practice) Rules r. 3; Advocates (Remuneration) Order
+Undercutting below scale fees; unjustifiable overcharging/inflating disbursements; contingent/champerty fees; finder's fees; failure to execute written fee instructions (prima facie misconduct per Para 74). Pure cost-amount disputes go to High Court Taxation.
+SOPPEC-5: Fiduciary Duty & Client Funds/Property
+Advocates Act s. 80; Advocates (Accounts) Rules; Accountants Certificates Rules; Deposit Interest Rules
+Misappropriation/conversion of client funds (majority of ACC complaints), failure to account, co-mingling, dishonoured client-account cheques, withholding title deeds/files.
+SOPPEC-6: Conflict of Interest
+LSK Code of Conduct (SOPPEC-6, Paras 92–102)
+Acting for both sides without written disclosure & consent; acting against a former client using confidential info; undisclosed financial/personal interest.
+SOPPEC-7: Confidentiality & Advocate-Client Privilege
+Evidence Act ss. 134(1), 134(2), 135; LSK Code (SOPPEC-7)
+Unauthorized disclosure of client info/advice (obligation survives termination of employment and binds clerks/staff; exceptions for crime/fraud or fee defence).
+SOPPEC-8: Fidelity to the Law & Due Process
+Advocates Act s. 55; Advocates (Practice) Rules r. 8 (witness coaching/appearing as witness); LSK Code (SOPPEC-8)
+Witness coaching, misleading court/tribunal, filing false affidavits, abuse of court process, or contacting a represented opposite party directly.
+SOPPEC-9: Professional Undertakings
+LSK Code of Conduct (SOPPEC-9, Paras 130–134)
+Failure to honour written or oral professional undertakings in a timely manner (personally enforceable against the advocate).
+SOPPEC-10: Inappropriate Use of Social Media
+LSK Code of Conduct (SOPPEC-10, Paras 135–139)
+Online conduct undermining dignity/standing of the profession, commenting on client affairs online, or soliciting work on social media.
+SOPPEC-11: Outside Interests
+LSK Code of Conduct (SOPPEC-11, Paras 140–147)
+Concurrent business/public office that compromises independence, attracts business unfairly (e.g., ambulance-chasing/insurance partnerships), or creates conflict.
+SOPPEC-12: Honesty & Integrity
+LSK Code of Conduct (SOPPEC-12, Paras 148–156)
+False statements of fact/law, suppressing evidence, moral turpitude offences (fraud, sexual harassment), Dress Code breaches, or persistent neglect of financial obligations.
+
+6. Wireframe Specification (2 Portals, 6 Core Screens)
+Screen
+Route
+Key UI Components & User Actions
+Screen 1: Citizen Home & Quick Checks
+/
+EN/SW language toggle; "Check if your lawyer is licensed" LSK search bar; "Lodge a Complaint" CTA; "Track Existing Case" input; Demo Role Switcher in navbar.
+Screen 2: Guided 4-Step Intake
+/file
+Step 1: Jurisdiction & Admissibility gate (redirects Judges/Magistrates/State Counsel; enforces Item 11(i) unpaid-fees lawsuit check); Step 2: Advocate lookup & bilingual incident story with conditional Section Four branching (dynamically reveals Succession/Estate fields or Road Accident/Insurance fields—policy/claim numbers, Police Abstract, awarded vs. paid KES); Step 3: Evidence upload (M-Pesa/PDF/images/authorization letters) with Section Six Desired Remedies checkboxes (return documents, apology, communication, fee dispute) and instant AI completeness checklist; Step 4: Auto-filled ACC Help Form preview, mandatory Page 7 Declaration & Disclosure Consent e-signature, and submit.
+Screen 3: Live Case Tracker
+/track
+File Reference & Tracking Code header; 5-stage visual progress bar (Received (Registry) -> Review & Advocate Response -> IHADR / ADT Prosecution -> Hearing & Compliance -> Resolved); missing-document upload prompt; simulated SMS/WhatsApp update feed.
+Screen 4: ACC Smart Triage Queue
+/officer
+Filterable case table sorted by SLA urgency; color-coded AI track badges (ADT High-Risk, ADR Candidate, Out of Jurisdiction); red repeat-offender indicator; AI confidence score.
+Screen 5: Case Dossier & AI Copilot
+/officer/case/[id]
+3-column workbench: Left = uploaded evidence viewer + OCR text with PII-mask toggle; Center = chronological AI brief + clickable Cap 16 & SOPPEC citations; Right = Human-in-the-Loop Action Bar (Confirm Track, Draft Notice to Advocate with Discretionary Advocate Response Deadline Picker [no fixed statutory SLA], Generate Draft Affidavit of Charge, Override & Reassign with mandatory reason, Request Info) + ADT Cause Number & Sentence Compliance tracker + Audit Log timeline.
+Screen 6: Integrity & Analytics Hub
+/officer/analytics
+Advocate vetting search (Certificate of Good Standing eligibility + complaint history); KPI summary cards (Avg Triage Time, ADR Rate, Overdue SLAs, Top Misconduct Types); repeat-offender cluster alerts.
+
+Bilingual Parity Audit (EN vs. SW Help Forms)
+A rigorous audit comparing the official English and Kiswahili ACC Help Forms identified 4 operational gaps, resolved through a single unified digital schema:
+Physical & Electronic Registry Discrepancy: Kiswahili PDF Page 7 still references outdated coordinates (Jumba la Sheria, Harambee Ave, acc@kenya.go.ke), whereas the live ACC registry operates at Co-operative Bank House, 20th Floor, acc@ag.go.ke. The digital system standardizes on the current physical and electronic contact endpoints.
+Remedies Parity (Section Six vs. Item 27): English Section Six provides 6 discrete checkboxes (document return, apology, explanation, fee dispute resolution, etc.), whereas Kiswahili Item 27 collapsed these into an open blank line. The platform surfaces all 6 structured checkboxes in both languages.
+Legal Declaration Harmonization: The English declaration explicitly covers disclosure consent to the respondent advocate, while the Kiswahili TAMKO details criminal liability for false statements. The digital intake combines both clauses into an exhaustive, legally sound declaration presented identically across languages.
+Canonical i18n Dictionary: Fixes internal numbering mismatches, procedural ambiguities, and translation typos in the legacy Kiswahili PDF via an authoritative single-source localization dictionary.
+7. 4-Day Execution Sprint & Hosting Playbook (Dec 8–11, 2026)
+Day 1 (Tue, Dec 8) — Setup & Foundation
+Engineer 1 (Backend/AI): Confirm competition submission parameters. Configure GitHub repository, Supabase instance, and Google AI Studio project. Apply SQL schema definitions and load seed data containing 20–30 mock LSK advocates spanning all status conditions. Expose unified environment keys (GEMINI_API_KEY, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY).
+Engineer 2 (Frontend/UX): Initialize Next.js project with Tailwind CSS and component layout primitives. Set up global layout, brand styling matching government standards, and deploy initial build pipeline to Vercel.
+Law Team (Domain/Evaluation): Compile structured text chunks of the Advocates Act (Cap 16) and ACC Rules 2003. Formulate 10–15 synthetic edge-case narratives (unregistered masqueraders, judicial officer redirects, fee reconciliations, and severe repeat-offender misappropriation).
+Law Team (Statutory Inputs Completed): Successfully integrated 4 authoritative domain deliverables: (1) Kiswahili Help Form (HELP-FORM-KISWAHILI) bilingual parity audit completed, (2) 12-standard LSK SOPPEC taxonomy (SOPPEC-1 to SOPPEC-12, Gazette Notice No. 5212 of 2017) and statutory charge citations integrated, (3) Discretionary advocate response deadline operational rule confirmed (custom date picker with no rigid statutory SLA), and (4) ACC vs. High Court Taxation fee-dispute boundary rule codified.
+Day 2 (Wed, Dec 9) — Core Pipelines & Citizen Portal
+Engineer 1 (Backend/AI): Implement /api/verify-advocate, regex PII redaction layer, and /api/submit-case handling Supabase multipart storage uploads and Gemini multimodal JSON calls. Implement fallback exception handling setting status to PENDING_MANUAL_REVIEW if API execution fails.
+Engineer 2 (Frontend/UX): Construct Citizen Portal views: Home search landing (/), Guided 4-Step Intake wizard (/file) with dynamic client-side validation, and Live Case Tracker (/track). Build the base tabular view for the Officer Triage Queue (/officer).
+Law Team (Domain/Evaluation): Review bilingual prompt schemas in Kiswahili and English, verifying that legal definitions and terminology align with procedural guidelines.
+Day 3 (Thu, Dec 10) — Officer Workbench, Audit & Evaluation
+Engineer 1 (Backend/AI): Construct /api/officer-decision ensuring strict role verification, valid status transitions, and immutable record generation in audit_logs. Build SQL reporting queries for analytics aggregations.
+Engineer 2 (Frontend/UX): Complete Officer Dossier Workbench (/officer/case/[id]), implementing side-by-side evidence inspection, PII mask toggle, statutory reference links, and the manual action bar. Build Integrity & Analytics Hub (/officer/analytics) and top-level Demo Role Switcher.
+Law Team (Domain/Evaluation): Execute end-to-end acceptance tests across the 10–15 pre-crafted synthetic complaints. Document triage precision scores, citation accuracy, and response consistency for presentation materials.
+Day 4 (Fri, Dec 11) — Demo Hardening & Submission
+Engineer 1 (Backend/AI): Populate Supabase database with 8–10 realistic historical case files showing diverse operational stages (ADR_PENDING, ADT_PROSECUTION, RESOLVED) to demonstrate populated queue views.
+Engineer 2 (Frontend/UX): Conduct full interface audit across desktop and mobile form factors. Validate live performance on the deployed Vercel domain.
+All Team Members: Capture a concise 3-minute screen-recording of the core path (Kiswahili submission with M-Pesa receipt upload -> AI document parsing and Cap 16 classification -> Officer triage confirmation -> Citizen tracking update). Assemble final pitch deck showcasing architecture, benchmark evaluation results, and DPA 2019 compliance measures, and submit before the cutoff deadline.
+8. Post-Hackathon Roadmap (Pilot to National End-Stage)
+Phase 1 — Pilot (Months 1–3, Grant-Funded)
+Operational Shadow Deployment: Run the application in parallel shadow-mode with ACC intake personnel at Co-operative Bank House (Nairobi), running comparative triage evaluations between officer conclusions and algorithmic recommendations.
+Low-Bandwidth Accessibility: Integrate live Africa's Talking SMS and USSD two-way gateways to support offline grievance filing and progress pings for rural complainants lacking smartphones.
+LSK Directory Sync: Transition mock data modules to live LSK Advocates Search APIs for real-time verification of practicing status.
+Statutory Privacy Audit: Finalize and file an official Data Protection Impact Assessment (DPIA) with the Office of the Data Protection Commissioner (ODPC) covering citizen document processing.
+Phase 2 — National Scale & End-Stage Vision (Months 4–12)
+Sovereign Infrastructure Migration: Re-host computational workloads onto Kenya Government Cloud (Konza Technopolis or OAG data centers) running open-weight language models to guarantee that all sensitive legal files remain strictly within national borders.
+National Identity Integration: Connect digital intake gates with the eCitizen and Integrated Population Registration System (IPRS) frameworks to establish unambiguous complainant verification.
+ADT Electronic Transfer Pipeline: Establish a secure digital docket transfer pipeline from the ACC case registry to the Advocates Disciplinary Tribunal (ADT) registry, converting investigation dossiers into formal trial bundles.
+National Clearance Engine: Scale the integrity screening engine to issue verifiable, cryptographic Certificates of Good Standing required for public appointments, supported by predictive analytics tracking emerging professional misconduct trends across counties.
+
+9. Compressed 48-Hour Execution Sprint, Gantt Chart & Live Hosting Plan (Wed Dec 9 – Thu Dec 10, 2026)
+9.1 Visual 48-Hour Execution Gantt Chart
+
+
+
+
+
+9.2 How Continuous Live Hosting Works for Your Legal Team (Deploy-First Strategy)
+Deploy Before Building (Wed 08:00–09:30): Push the starter Next.js skeleton to GitHub and link it to Vercel immediately so your permanent live URL (e.g., https://acc-cms.vercel.app) is online in Hour 1. Share this single link in your team WhatsApp group right away.
+Auto-Deploy on Every Merge (~60 seconds): Every time the Frontend Assistant or Backend Lead merges a Pull Request into main, Vercel automatically rebuilds and updates the live link—zero manual redeployment needed.
+PR Preview Links for Legal Copy Review: When the Frontend Assistant opens a PR (e.g., for the Kiswahili intake form or SOPPEC triage badges), Vercel automatically generates a unique Preview URL. Paste that link in chat so law teammates can verify legal phrasing on their phones before merging.
+Zero-Login Judging & Legal Testing: Because the top navbar includes the Demo Role Switcher (Citizen | State Counsel | Leadership), the legal team can test both portals continuously without hitting login walls.
+9.3 Compressed 48-Hour Parallel Schedule & Frontend Acceptance Criteria (Wed Dec 9 – Thu Dec 10, EAT)
+
+Time Window (EAT)
+Frontend Assistant (Issues #1–#8)
+Backend & AI Lead
+Live Legal Team Checkpoints
+Wed, Dec 9 (08:00–09:30)
+Issue #1a: Deploy-First skeleton pushed to GitHub + linked to Vercel (acc-cms.vercel.app LIVE) + Navbar & Role Switcher
+Supabase 6 tables, evidence bucket & seed 25 advocates
+LIVE #1 (09:30): Legal team receives permanent live URL
+Wed, Dec 9 (09:30–11:30)
+Issue #1b & #2: EN/SW i18n dictionary (Co-operative Bank House / acc@ag.go.ke), TS types, mockData & Screen 1 Citizen Home (/)
+Build /api/verify-advocate & regex PII masking middleware
+Author 15 synthetic test cases & compliance slides
+Wed, Dec 9 (11:30–15:30)
+Issue #3: Screen 2 Guided 4-Step Intake (/file) — Judicial redirect, Item 11(i) unpaid-fees gate, conditional Succession/Road Accident fields, 6 remedies, unified TAMKO
+Build /api/submit-case (Supabase upload + Gemini 12-SOPPEC JSON triage + fallback)
+Review EN/SW intake preview link on mobile
+Wed, Dec 9 (15:30–18:00)
+Issue #4: Screen 3 Live Case Tracker (/track) — 5-stage progress bar, SMS feed & printable Official Help Form
+Build /api/cases/[ref] tracking & simulated SMS log
+LIVE #2 (18:00): Legal team reviews full Citizen Portal & Kiswahili parity live
+Wed, Dec 9 (18:30–21:00)
+Issue #5: Screen 4 ACC Smart Triage Queue (/officer) — SOPPEC-1 to 12 badges, fee-dispute tag, repeat-offender alerts
+Smoke-test AI JSON schema outputs against sample complaints
+Finish legal review notes from LIVE #2
+Thu, Dec 10 (08:00–13:00)
+Issue #6: Screen 5 3-Column Case Dossier (/officer/case/[id]) — Evidence viewer + PII mask toggle, SOPPEC brief/citations, Discretionary Deadline Picker, Override + Audit Log, Draft Affidavit modal
+Build /api/officer-decision (state machine, audit log, draft affidavit)
+LIVE #3 (13:00): Legal team reviews Officer Workbench & Draft Affidavit format
+Thu, Dec 10 (13:30–16:00)
+Issue #7: Screen 6 Integrity & Analytics Hub (/officer/analytics) — Good Standing search, 4 KPIs, Top SOPPEC chart, Repeat-Offender watchlist
+Build analytics SQL queries, seed 10 realistic demo cases & verify Vercel prod env vars
+Prepare 3-minute Golden Path demo script
+Thu, Dec 10 (16:00–19:00)
+Issue #8a: Live API Swap — replace all mockData.ts calls with live backend routes on Vercel
+Monitor live logs & fix any payload/CORS issues
+Prepare 15-case test spreadsheet
+Thu, Dec 10 (19:00–21:30)
+Issue #8b: Loading spinners, PENDING_MANUAL_REVIEW fallback banners & Mobile/Desktop QA
+Hotfix any edge-case bugs found during testing
+LIVE #4 / FREEZE (21:30): Legal team runs 15-case acceptance test on live URL & records triage/citation accuracy scores
+Fri, Dec 11 (Buffer / Submission Only)
+No new code — support demo rehearsal only
+Verify live URL uptime
+Record 3-min backup demo video (09:00–10:30), finalize pitch deck with accuracy metrics (10:30–13:00), submit before deadline
+
+

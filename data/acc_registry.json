@@ -1,0 +1,1173 @@
+{
+  "advocates": [
+    {
+      "id": "adv-001",
+      "lskPNumber": "P.105/7412/14",
+      "fullName": "Wanjiku Kamau",
+      "firmName": "Kamau & Associates Advocates",
+      "county": "Nairobi",
+      "pcStatus": "active",
+      "admissionYear": 2014,
+      "riskScore": 0.78,
+      "activeComplaints": 3,
+      "resolvedComplaints": 1,
+      "adtPendingCount": 1,
+      "goodStandingEligible": "hold_inquiry",
+      "goodStandingNote": "3 active fiduciary/delay inquiries pending response before ACC."
+    },
+    {
+      "id": "adv-002",
+      "lskPNumber": "P.105/9821/18",
+      "fullName": "Brian Ochieng Otieno",
+      "firmName": "Otieno Legal LLP",
+      "county": "Kisumu",
+      "pcStatus": "active",
+      "admissionYear": 2018,
+      "riskScore": 0.12,
+      "activeComplaints": 1,
+      "resolvedComplaints": 2,
+      "adtPendingCount": 0,
+      "goodStandingEligible": "eligible",
+      "goodStandingNote": "Single minor service communication matter in IHADR mediation; no disciplinary orders."
+    },
+    {
+      "id": "adv-003",
+      "lskPNumber": "P.105/4105/08",
+      "fullName": "Samuel Kiprop Korir",
+      "firmName": "Korir & Co. Advocates",
+      "county": "Uasin Gishu",
+      "pcStatus": "struck_off",
+      "admissionYear": 2008,
+      "riskScore": 0.96,
+      "activeComplaints": 4,
+      "resolvedComplaints": 3,
+      "adtPendingCount": 2,
+      "goodStandingEligible": "ineligible",
+      "goodStandingNote": "Struck off the Roll of Advocates pursuant to ADT Cause No. 41 of 2024."
+    },
+    {
+      "id": "adv-004",
+      "lskPNumber": null,
+      "fullName": "Peter Mwangi Njoroge (Alias Wakili Mtaani)",
+      "firmName": "Njoroge Legal Chambers (Unregistered)",
+      "county": "Kiambu",
+      "pcStatus": "unregistered_suspect",
+      "admissionYear": 0,
+      "riskScore": 0.99,
+      "activeComplaints": 2,
+      "resolvedComplaints": 0,
+      "adtPendingCount": 0,
+      "goodStandingEligible": "ineligible",
+      "goodStandingNote": "No LSK Admission Record found. Flagged for LSK Compliance & DCI Anti-Masquerader Unit."
+    },
+    {
+      "id": "adv-005",
+      "lskPNumber": "P.105/6320/12",
+      "fullName": "Amina Hassan Mohamed",
+      "firmName": "Hassan & Partners Advocates",
+      "county": "Mombasa",
+      "pcStatus": "active",
+      "admissionYear": 2012,
+      "riskScore": 0.04,
+      "activeComplaints": 0,
+      "resolvedComplaints": 1,
+      "adtPendingCount": 0,
+      "goodStandingEligible": "eligible",
+      "goodStandingNote": "Clear record. Valid 2026 Practicing Certificate verified."
+    },
+    {
+      "id": "adv-006",
+      "lskPNumber": "P.105/5190/10",
+      "fullName": "David Mutua Musyoka",
+      "firmName": "Musyoka Conveyancing Law",
+      "county": "Machakos",
+      "pcStatus": "inactive",
+      "admissionYear": 2010,
+      "riskScore": 0.64,
+      "activeComplaints": 2,
+      "resolvedComplaints": 1,
+      "adtPendingCount": 0,
+      "goodStandingEligible": "hold_inquiry",
+      "goodStandingNote": "No 2026 Practicing Certificate renewed; 2 active undertaking & delay complaints."
+    },
+    {
+      "id": "adv-007",
+      "lskPNumber": "P.105/8834/16",
+      "fullName": "Faith Chebet Ruto",
+      "firmName": "Chebet & Koech Advocates",
+      "county": "Nakuru",
+      "pcStatus": "active",
+      "admissionYear": 2016,
+      "riskScore": 0.82,
+      "activeComplaints": 3,
+      "resolvedComplaints": 0,
+      "adtPendingCount": 1,
+      "goodStandingEligible": "ineligible",
+      "goodStandingNote": "Repeat-offender alert: 3 road-accident payout conversion files linked to firm."
+    },
+    {
+      "id": "adv-008",
+      "lskPNumber": "P.105/11204/20",
+      "fullName": "Grace Muthoni Githinji",
+      "firmName": "Githinji & Waithaka LLP",
+      "county": "Nyeri",
+      "pcStatus": "active",
+      "admissionYear": 2020,
+      "riskScore": 0.08,
+      "activeComplaints": 0,
+      "resolvedComplaints": 2,
+      "adtPendingCount": 0,
+      "goodStandingEligible": "eligible",
+      "goodStandingNote": "All past matters resolved amicably via IHADR. Clear standing."
+    },
+    {
+      "id": "adv-009",
+      "lskPNumber": "P.105/7902/15",
+      "fullName": "Johnstone Barasa Wekesa",
+      "firmName": "Wekesa Law Group",
+      "county": "Kakamega",
+      "pcStatus": "active",
+      "admissionYear": 2015,
+      "riskScore": 0.45,
+      "activeComplaints": 1,
+      "resolvedComplaints": 1,
+      "adtPendingCount": 0,
+      "goodStandingEligible": "eligible",
+      "goodStandingNote": "1 active fee-breakdown inquiry; eligible pending routine verification."
+    },
+    {
+      "id": "adv-010",
+      "lskPNumber": "P.105/3301/05",
+      "fullName": "Margaret Akinyi Onyango",
+      "firmName": "Onyango & Associates",
+      "county": "Nairobi",
+      "pcStatus": "active",
+      "admissionYear": 2005,
+      "riskScore": 0.02,
+      "activeComplaints": 0,
+      "resolvedComplaints": 0,
+      "adtPendingCount": 0,
+      "goodStandingEligible": "eligible",
+      "goodStandingNote": "21 years clean practice. Eligible for immediate Certificate of Good Standing."
+    },
+    {
+      "id": "adv-011",
+      "lskPNumber": "P.105/6950/13",
+      "fullName": "Kelvin Karanja Nduati",
+      "firmName": "Nduati & Co. Advocates",
+      "county": "Nakuru",
+      "pcStatus": "inactive",
+      "admissionYear": 2013,
+      "riskScore": 0.58,
+      "activeComplaints": 1,
+      "resolvedComplaints": 1,
+      "adtPendingCount": 0,
+      "goodStandingEligible": "hold_inquiry",
+      "goodStandingNote": "2026 PC inactive; active client file retention complaint."
+    },
+    {
+      "id": "adv-012",
+      "lskPNumber": "P.105/10455/19",
+      "fullName": "Salim Bakari Mwambe",
+      "firmName": "Mwambe Coastal Law",
+      "county": "Kilifi",
+      "pcStatus": "active",
+      "admissionYear": 2019,
+      "riskScore": 0.15,
+      "activeComplaints": 1,
+      "resolvedComplaints": 0,
+      "adtPendingCount": 0,
+      "goodStandingEligible": "eligible",
+      "goodStandingNote": "Active 2026 PC verified; 1 fee-taxation redirect matter."
+    }
+  ],
+  "cases": [
+    {
+      "id": "case-001",
+      "fileRefNo": "ACC/2026/NRB/0412",
+      "trackingCode": "ACC-TRK-8841",
+      "complainantName": "Josephine Wambui Kariuki",
+      "complainantPhone": "+254722841902",
+      "complainantIdNumber": "28491034",
+      "county": "Nairobi",
+      "advocateId": "adv-001",
+      "respondentNameRaw": "Wanjiku Kamau",
+      "respondentLskRaw": "P.105/7412/14",
+      "respondentPcStatus": "active",
+      "respondentCategory": "private_advocate",
+      "complaintText": "Nilimpa Wakili Wanjiku Kamau kesi ya ajali ya barabarani (Mombasa Rd) mwezi Februari 2025. Bima ya Directline ililipa fidia ya KES 850,000 mnamo 14 Agosti 2026, lakini wakili alinipa KES 200,000 pekee kupitia M-Pesa (UJH89K2L10) na amekataa kutoa maelezo ya salio la KES 650,000 au kunipa nakala ya hukumu.",
+      "language": "sw",
+      "status": "AWAITING_ADVOCATE_RESPONSE",
+      "aiRecommendedTrack": "INVESTIGATION_TO_ADT",
+      "officerAssignedTrack": "INVESTIGATION_TO_ADT",
+      "isThirdPartyFiling": false,
+      "authorizationLetterAttached": false,
+      "matterCategory": "road_accident",
+      "priorWrittenComplaint": true,
+      "advocateSuedForFees": "no",
+      "feeDisputeOnlyAmount": false,
+      "newAdvocateContactConsent": true,
+      "desiredRemedies": [
+        "refund_account",
+        "explanation_update",
+        "disciplinary_action"
+      ],
+      "structuredMatterDetails": {
+        "insuranceCompany": "Directline Assurance Co. Ltd",
+        "policyOrClaimNumber": "DL/CLM/2025/49021",
+        "policeAbstractRef": "OB 42/12/02/2025 (Industrial Area)",
+        "courtCaseNumber": "Milimani CMCC No. E1842 of 2025",
+        "amountAwardedKes": "850,000",
+        "amountPaidToClientKes": "200,000"
+      },
+      "declarationSignedAt": "2026-11-18T09:15:00Z",
+      "declarationSignature": "Josephine Wambui Kariuki",
+      "adtCauseNumber": null,
+      "advocateResponseDueAt": "2026-12-06T17:00:00Z",
+      "createdAt": "2026-11-18T09:15:00Z",
+      "updatedAt": "2026-11-24T14:20:00Z",
+      "evidenceFiles": [
+        {
+          "id": "ev-001",
+          "docType": "M-Pesa Statement",
+          "fileName": "mpesa_payout_receipt_aug2026.jpg",
+          "uploadedAt": "2026-11-18T09:14:00Z",
+          "fileSizeKb": 420,
+          "isVerified": true,
+          "ocrTextRaw": "UJH89K2L10 Confirmed. You have received Ksh200,000.00 from KAMAU & ASSOCIATES ADVOCATES CLIENT ACCOUNT on 14/8/26 at 2:14 PM. Recipient: Josephine Wambui ID 28491034 Tel 0722841902."
+        },
+        {
+          "id": "ev-002",
+          "docType": "Insurance Discharge Voucher",
+          "fileName": "directline_discharge_voucher.pdf",
+          "uploadedAt": "2026-11-18T09:14:30Z",
+          "fileSizeKb": 890,
+          "isVerified": true,
+          "ocrTextRaw": "DIRECTLINE ASSURANCE CO. LTD. Settlement Payment Voucher: Claim DL/CLM/2025/49021. Total Cheques Released to Kamau & Associates Advocates: KES 850,000.00 on 08/08/2026."
+        }
+      ],
+      "aiAssessment": {
+        "recommendedTrack": "INVESTIGATION_TO_ADT",
+        "confidence": 0.94,
+        "jurisdictionValid": true,
+        "redirectInstitution": null,
+        "matterCategory": "road_accident",
+        "admissibilityFlags": {
+          "advocateSuedForFees": false,
+          "thirdPartyAuthorizationNeeded": false
+        },
+        "summaryEn": "Complainant instructed Kamau & Associates in a Feb 2025 road traffic claim (CMCC E1842/2025). Directline Assurance discharged KES 850,000 on 08 Aug 2026, yet only KES 200,000 was remitted via M-Pesa (UJH89K2L10) on 14 Aug 2026. Advocate has failed to account for the remaining KES 650,000 despite prior written demand.",
+        "summarySw": "Mlalamikaji alimwajiri Wakili Wanjiku Kamau katika kesi ya ajali ya barabarani (CMCC E1842/2025). Kampuni ya bima ya Directline ililipa KES 850,000 mnamo 08 Ago 2026, lakini ni KES 200,000 pekee zilizotumwa kwa M-Pesa. Wakili hajatoa uhasibu wa salio la KES 650,000.",
+        "misconductCategories": [
+          "Misappropriation / Withholding of Client Funds",
+          "Failure to Account & Render Fee Statement"
+        ],
+        "soppecCodes": [
+          "SOPPEC-5",
+          "SOPPEC-3"
+        ],
+        "feeDisputeRoute": "acc_misconduct",
+        "extractedEntities": {
+          "advocateName": "Wanjiku Kamau",
+          "amountKes": 650000,
+          "keyDates": [
+            "2026-08-08",
+            "2026-08-14"
+          ],
+          "detectedDocTypes": [
+            "M-Pesa Statement",
+            "Insurance Discharge Voucher"
+          ]
+        },
+        "missingDocs": [
+          "Copy of National ID",
+          "Written Fee / Retainer Agreement"
+        ],
+        "citedStatutes": [
+          {
+            "statute": "Advocates Act (Cap 16)",
+            "section": "Section 80 & Section 60(1)",
+            "relevance": "Obligation to hold client funds in separate client account and liability for professional misconduct.",
+            "verbatimExcerpt": "Every advocate shall keep client money in a separate client account and failure to account or conversion of client funds constitutes serious professional misconduct triable before the Advocates Disciplinary Tribunal."
+          },
+          {
+            "statute": "LSK Code of Standards (Gazette Notice 5212/2017)",
+            "section": "SOPPEC-5 (Fiduciary Duty)",
+            "relevance": "Requires prompt accounting and remittance of client monies upon receipt from third parties/insurers.",
+            "verbatimExcerpt": "An advocate shall not convert client funds or property to personal use and must promptly notify and account to the client upon receipt of settlement proceeds."
+          }
+        ],
+        "modelVersion": "gemini-2.5-pro-triage"
+      },
+      "auditLogs": [
+        {
+          "id": "aud-001",
+          "actorName": "Digital Intake Registry",
+          "actorRole": "complainant",
+          "action": "Complaint Registered & AI Triage Completed",
+          "previousState": null,
+          "newState": "RECEIVED",
+          "createdAt": "2026-11-18T09:15:10Z"
+        },
+        {
+          "id": "aud-002",
+          "actorName": "State Counsel M. Ndungu",
+          "actorRole": "state_counsel",
+          "action": "Approved AI Track (INVESTIGATION_TO_ADT) & Issued Statutory Inquiry Notice",
+          "previousState": "RECEIVED",
+          "newState": "AWAITING_ADVOCATE_RESPONSE",
+          "createdAt": "2026-11-24T14:20:00Z"
+        }
+      ],
+      "smsFeed": [
+        {
+          "id": "sms-001",
+          "channel": "SMS",
+          "recipientMasked": "+254 722 *** 902",
+          "messageEn": "ACC Registry: Your complaint ACC/2026/NRB/0412 is registered. Track code: ACC-TRK-8841.",
+          "messageSw": "Tume ya ACC: Malalamishi yako ACC/2026/NRB/0412 yamesajiliwa. Nambari ya ufuatiliaji: ACC-TRK-8841.",
+          "sentAt": "2026-11-18T09:16:00Z"
+        },
+        {
+          "id": "sms-002",
+          "channel": "WhatsApp",
+          "recipientMasked": "+254 722 *** 902",
+          "messageEn": "ACC Update: Formal Inquiry Letter issued to Adv. W. Kamau (Response due 06 Dec 2026). Please upload Copy of National ID.",
+          "messageSw": "Taarifa ya ACC: Barua rasmi ya uchunguzi imetumwa kwa Wakili W. Kamau (Majibu kufikia 06 Des 2026). Tafadhali pakia nakala ya Kitambulisho.",
+          "sentAt": "2026-11-24T14:25:00Z"
+        }
+      ]
+    },
+    {
+      "id": "case-002",
+      "fileRefNo": "ACC/2026/KSM/0389",
+      "trackingCode": "ACC-TRK-7219",
+      "complainantName": "Martin Omondi Owino",
+      "complainantPhone": "+254714552310",
+      "complainantIdNumber": "31044812",
+      "county": "Kisumu",
+      "advocateId": "adv-002",
+      "respondentNameRaw": "Brian Ochieng Otieno",
+      "respondentLskRaw": "P.105/9821/18",
+      "respondentPcStatus": "active",
+      "respondentCategory": "private_advocate",
+      "complaintText": "I paid Adv. Brian Otieno KES 45,000 retainer in March 2026 to file a succession cause for my late father. For 8 months he has not returned my phone calls or confirmed if the petition was filed at Kisumu High Court, though I do not allege theft of estate assets.",
+      "language": "en",
+      "status": "IHADR_MEDIATION",
+      "aiRecommendedTrack": "ADR_RECONCILIATION",
+      "officerAssignedTrack": "ADR_RECONCILIATION",
+      "isThirdPartyFiling": false,
+      "authorizationLetterAttached": false,
+      "matterCategory": "succession",
+      "priorWrittenComplaint": true,
+      "advocateSuedForFees": "no",
+      "feeDisputeOnlyAmount": false,
+      "newAdvocateContactConsent": false,
+      "desiredRemedies": [
+        "explanation_update",
+        "return_docs"
+      ],
+      "structuredMatterDetails": {
+        "deceasedFullName": "Zablon Owino Ogutu",
+        "successionCauseNumber": "Pending Filing — Kisumu High Court",
+        "estateAssetsWithheld": "Original Death Certificate & Title Deed LR Kisumu/Kajulu/2184"
+      },
+      "declarationSignedAt": "2026-11-10T11:30:00Z",
+      "declarationSignature": "Martin Omondi Owino",
+      "adtCauseNumber": null,
+      "advocateResponseDueAt": "2026-11-28T17:00:00Z",
+      "createdAt": "2026-11-10T11:30:00Z",
+      "updatedAt": "2026-11-29T10:05:00Z",
+      "evidenceFiles": [
+        {
+          "id": "ev-003",
+          "docType": "M-Pesa Statement",
+          "fileName": "retainer_kes45000.png",
+          "uploadedAt": "2026-11-10T11:28:00Z",
+          "fileSizeKb": 310,
+          "isVerified": true,
+          "ocrTextRaw": "UBB21M90P1 Confirmed. Ksh45,000.00 sent to OTIENO LEGAL LLP on 12/03/2026 by Martin Omondi 0714552310."
+        }
+      ],
+      "aiAssessment": {
+        "recommendedTrack": "ADR_RECONCILIATION",
+        "confidence": 0.89,
+        "jurisdictionValid": true,
+        "redirectInstitution": null,
+        "matterCategory": "succession",
+        "admissibilityFlags": {
+          "advocateSuedForFees": false,
+          "thirdPartyAuthorizationNeeded": false
+        },
+        "summaryEn": "Service-level communication breakdown and 8-month delay in filing a succession petition after KES 45,000 retainer. No allegation of fund conversion; strong candidate for In-House ADR (IHADR) mediation to secure file return or filing timeline.",
+        "summarySw": "Ukosefu wa mawasiliano na ucheleweshaji wa miezi 8 kufungua kesi ya urithi baada ya malipo ya KES 45,000. Hakuna madai ya wizi wa fedha; inafaa kwa Usuluhishi wa Ndani (IHADR).",
+        "misconductCategories": [
+          "Unexplained Delay & Poor Client Communication"
+        ],
+        "soppecCodes": [
+          "SOPPEC-3"
+        ],
+        "feeDisputeRoute": "not_applicable",
+        "extractedEntities": {
+          "advocateName": "Brian Ochieng Otieno",
+          "amountKes": 45000,
+          "keyDates": [
+            "2026-03-12"
+          ],
+          "detectedDocTypes": [
+            "M-Pesa Statement"
+          ]
+        },
+        "missingDocs": [],
+        "citedStatutes": [
+          {
+            "statute": "Advocates Act (Cap 16)",
+            "section": "Section 53(5)",
+            "relevance": "Mandates ACC to promote reconciliation and amicable settlement in appropriate service complaints.",
+            "verbatimExcerpt": "Where the Commission considers a complaint suitable for amicable resolution, it may promote reconciliation through the In-House Alternative Dispute Resolution division."
+          },
+          {
+            "statute": "LSK Code of Standards",
+            "section": "SOPPEC-3 (Competence & Client Care)",
+            "relevance": "Requires advocates to keep clients reasonably informed and act with prompt diligence.",
+            "verbatimExcerpt": "An advocate shall act with competence, diligence and promptness, and keep the client informed of the progress of the matter."
+          }
+        ],
+        "modelVersion": "gemini-2.5-pro-triage"
+      },
+      "auditLogs": [
+        {
+          "id": "aud-003",
+          "actorName": "Digital Intake Registry",
+          "actorRole": "complainant",
+          "action": "Complaint Registered",
+          "previousState": null,
+          "newState": "RECEIVED",
+          "createdAt": "2026-11-10T11:30:05Z"
+        },
+        {
+          "id": "aud-004",
+          "actorName": "State Counsel R. Njeri",
+          "actorRole": "state_counsel",
+          "action": "Assigned to IHADR Mediation Track",
+          "previousState": "UNDER_REVIEW",
+          "newState": "IHADR_MEDIATION",
+          "createdAt": "2026-11-29T10:05:00Z"
+        }
+      ],
+      "smsFeed": [
+        {
+          "id": "sms-003",
+          "channel": "SMS",
+          "recipientMasked": "+254 714 *** 310",
+          "messageEn": "ACC Update: Matter ACC/2026/KSM/0389 scheduled for IHADR virtual mediation on 12 Dec 2026.",
+          "messageSw": "Taarifa ya ACC: Kesi ACC/2026/KSM/0389 imepangwa kwa usuluhishi wa IHADR tarehe 12 Des 2026.",
+          "sentAt": "2026-11-29T10:10:00Z"
+        }
+      ]
+    },
+    {
+      "id": "case-003",
+      "fileRefNo": "ACC/2026/NKR/0298",
+      "trackingCode": "ACC-TRK-9034",
+      "complainantName": "Samuel Kiprop Sang",
+      "complainantPhone": "+254733910244",
+      "complainantIdNumber": "19882741",
+      "county": "Nakuru",
+      "advocateId": "adv-007",
+      "respondentNameRaw": "Faith Chebet Ruto",
+      "respondentLskRaw": "P.105/8834/16",
+      "respondentPcStatus": "active",
+      "respondentCategory": "private_advocate",
+      "complaintText": "Advocate Faith Chebet Ruto received KES 1,420,000 in judgment proceeds from Jubilee Insurance on 04 June 2026 for my son’s PSV accident claim. Despite signing a discharge, she issued a dishonoured client-account cheque of KES 900,000 and ceased responding.",
+      "language": "en",
+      "status": "PROSECUTION_ADT",
+      "aiRecommendedTrack": "INVESTIGATION_TO_ADT",
+      "officerAssignedTrack": "INVESTIGATION_TO_ADT",
+      "isThirdPartyFiling": true,
+      "thirdPartyRelation": "Father acting on behalf of injured minor",
+      "authorizationLetterAttached": true,
+      "matterCategory": "road_accident",
+      "priorWrittenComplaint": true,
+      "advocateSuedForFees": "no",
+      "feeDisputeOnlyAmount": false,
+      "newAdvocateContactConsent": true,
+      "desiredRemedies": [
+        "refund_account",
+        "disciplinary_action"
+      ],
+      "structuredMatterDetails": {
+        "insuranceCompany": "Jubilee General Insurance Ltd",
+        "policyOrClaimNumber": "JUB/MVA/2024/1198",
+        "policeAbstractRef": "OB 19/04/09/2024 (Naivasha)",
+        "courtCaseNumber": "Nakuru CMCC No. 612 of 2024",
+        "amountAwardedKes": "1,420,000",
+        "amountPaidToClientKes": "0 (Cheque Dishonoured)"
+      },
+      "declarationSignedAt": "2026-09-22T08:40:00Z",
+      "declarationSignature": "Samuel Kiprop Sang",
+      "adtCauseNumber": "ADT Cause No. 118 of 2026",
+      "adtPleaHearingDate": "2026-12-19",
+      "adtComplianceStatus": "plea_taken",
+      "advocateResponseDueAt": "2026-10-15T17:00:00Z",
+      "createdAt": "2026-09-22T08:40:00Z",
+      "updatedAt": "2026-12-01T16:00:00Z",
+      "evidenceFiles": [
+        {
+          "id": "ev-004",
+          "docType": "Dishonoured Cheque",
+          "fileName": "bounced_cheque_900k.jpg",
+          "uploadedAt": "2026-09-22T08:38:00Z",
+          "fileSizeKb": 512,
+          "isVerified": true,
+          "ocrTextRaw": "KCB CLIENT ACCOUNT CHEQUE #004912 KES 900,000.00 — STAMPED: REFER TO DRAWER / INSUFFICIENT FUNDS (18/07/2026)."
+        },
+        {
+          "id": "ev-005",
+          "docType": "Third-Party Authorization",
+          "fileName": "guardian_authority_affidavit.pdf",
+          "uploadedAt": "2026-09-22T08:39:00Z",
+          "fileSizeKb": 640,
+          "isVerified": true,
+          "ocrTextRaw": "Sworn Authority & Birth Certificate linking Samuel Kiprop Sang (ID 19882741) as parent/next friend."
+        }
+      ],
+      "aiAssessment": {
+        "recommendedTrack": "INVESTIGATION_TO_ADT",
+        "confidence": 0.97,
+        "jurisdictionValid": true,
+        "redirectInstitution": null,
+        "matterCategory": "road_accident",
+        "admissibilityFlags": {
+          "advocateSuedForFees": false,
+          "thirdPartyAuthorizationNeeded": false
+        },
+        "summaryEn": "Severe prima facie fiduciary breach: KES 1,420,000 collected from Jubilee Insurance followed by a dishonoured KES 900,000 client-account cheque. Repeat-offender cluster detected (3 active files against Faith Chebet Ruto). Escalated to ADT prosecution.",
+        "summarySw": "Uvunjaji mkubwa wa uaminifu wa fedha za mteja: KES 1,420,000 zililipwa na Jubilee Insurance lakini hundi ya KES 900,000 ilikataliwa benki. Kesi imewasilishwa mbele ya Mahakama ya Nidhamu (ADT).",
+        "misconductCategories": [
+          "Conversion of Client Funds",
+          "Issuing Dishonoured Client-Account Cheque"
+        ],
+        "soppecCodes": [
+          "SOPPEC-5",
+          "SOPPEC-12"
+        ],
+        "feeDisputeRoute": "acc_misconduct",
+        "extractedEntities": {
+          "advocateName": "Faith Chebet Ruto",
+          "amountKes": 1420000,
+          "keyDates": [
+            "2026-06-04",
+            "2026-07-18"
+          ],
+          "detectedDocTypes": [
+            "Dishonoured Cheque",
+            "Third-Party Authorization"
+          ]
+        },
+        "missingDocs": [],
+        "citedStatutes": [
+          {
+            "statute": "Advocates Act (Cap 16)",
+            "section": "Section 60(1) & Section 80",
+            "relevance": "Dishonouring client account cheques and conversion of judgment sums warrant ADT disciplinary charges.",
+            "verbatimExcerpt": "A complaint against an advocate for dishonouring a client-account cheque or misappropriating client funds shall be preferred before the Advocates Disciplinary Tribunal."
+          }
+        ],
+        "modelVersion": "gemini-2.5-pro-triage"
+      },
+      "auditLogs": [
+        {
+          "id": "aud-005",
+          "actorName": "ACC Prosecutor L. Wambua",
+          "actorRole": "prosecutor",
+          "action": "Filed Affidavit of Charge at ADT (ADT Cause No. 118 of 2026)",
+          "previousState": "AWAITING_ADVOCATE_RESPONSE",
+          "newState": "PROSECUTION_ADT",
+          "createdAt": "2026-11-12T15:10:00Z"
+        }
+      ],
+      "smsFeed": [
+        {
+          "id": "sms-004",
+          "channel": "SMS",
+          "recipientMasked": "+254 733 *** 244",
+          "messageEn": "ACC Prosecution: Formal charges filed before ADT as Cause No. 118/2026. Plea taken.",
+          "messageSw": "Mashtaka ya ACC: Mashtaka rasmi yamewasilishwa ADT kama Kesi Na. 118/2026.",
+          "sentAt": "2026-11-12T15:15:00Z"
+        }
+      ]
+    },
+    {
+      "id": "case-004",
+      "fileRefNo": "ACC/2026/KLF/0445",
+      "trackingCode": "ACC-TRK-6510",
+      "complainantName": "Fatuma Ali Bakari",
+      "complainantPhone": "+254701334980",
+      "complainantIdNumber": "33910288",
+      "county": "Kilifi",
+      "advocateId": "adv-012",
+      "respondentNameRaw": "Salim Bakari Mwambe",
+      "respondentLskRaw": "P.105/10455/19",
+      "respondentPcStatus": "active",
+      "respondentCategory": "private_advocate",
+      "complaintText": "I instructed Adv. Salim Mwambe on a land sale and agreed orally on fees. Now that the sale is complete and I received all my purchase price, he sent me a bill for KES 180,000 which I believe should be KES 110,000 under the scale. I want ACC to calculate the exact legal fee.",
+      "language": "en",
+      "status": "UNDER_REVIEW",
+      "aiRecommendedTrack": "REJECT_OR_REDIRECT",
+      "officerAssignedTrack": null,
+      "isThirdPartyFiling": false,
+      "authorizationLetterAttached": false,
+      "matterCategory": "conveyancing",
+      "priorWrittenComplaint": true,
+      "advocateSuedForFees": "no",
+      "feeDisputeOnlyAmount": true,
+      "newAdvocateContactConsent": false,
+      "desiredRemedies": [
+        "fee_resolution"
+      ],
+      "structuredMatterDetails": {
+        "titleLrNumber": "Kilifi/Mtwapa/9042",
+        "transactionValueKes": "4,200,000",
+        "undertakingDate": "2026-07-02"
+      },
+      "declarationSignedAt": "2026-12-02T13:10:00Z",
+      "declarationSignature": "Fatuma Ali Bakari",
+      "adtCauseNumber": null,
+      "advocateResponseDueAt": null,
+      "createdAt": "2026-12-02T13:10:00Z",
+      "updatedAt": "2026-12-02T13:15:00Z",
+      "evidenceFiles": [
+        {
+          "id": "ev-006",
+          "docType": "Fee Note",
+          "fileName": "advocate_fee_note_180k.pdf",
+          "uploadedAt": "2026-12-02T13:09:00Z",
+          "fileSizeKb": 220,
+          "isVerified": true,
+          "ocrTextRaw": "ITEMIZED FEE NOTE: LR Kilifi/Mtwapa/9042 — Professional Fees & Disbursements KES 180,000.00."
+        }
+      ],
+      "aiAssessment": {
+        "recommendedTrack": "REJECT_OR_REDIRECT",
+        "confidence": 0.88,
+        "jurisdictionValid": true,
+        "redirectInstitution": "High Court Deputy Registrar (Taxation under Advocates Remuneration Order)",
+        "matterCategory": "conveyancing",
+        "admissibilityFlags": {
+          "advocateSuedForFees": false,
+          "thirdPartyAuthorizationNeeded": false
+        },
+        "summaryEn": "Fee-Dispute Boundary Rule Triggered: Client confirms full sale proceeds were remitted and seeks strictly to ascertain the exact scale fee payable (KES 110,000 vs KES 180,000). Note: Lack of written fee agreement may still warrant SOPPEC-4 Para 74 advisory caution, while pure cost assessment routes to High Court Taxation.",
+        "summarySw": "Kanuni ya Mipaka ya Ada: Mteja alipokea fedha zote za mauzo na anaomba kubaini kiwango halisi cha ada (KES 110,000 dhidi ya KES 180,000). Uamuzi wa kiwango cha ada hupelekwa kwa Msajili wa Mahakama Kuu (Taxation).",
+        "misconductCategories": [
+          "Pure Cost-Assessment Dispute (Taxation Boundary)"
+        ],
+        "soppecCodes": [
+          "SOPPEC-4"
+        ],
+        "feeDisputeRoute": "high_court_taxation",
+        "extractedEntities": {
+          "advocateName": "Salim Bakari Mwambe",
+          "amountKes": 180000,
+          "keyDates": [
+            "2026-07-02"
+          ],
+          "detectedDocTypes": [
+            "Fee Note"
+          ]
+        },
+        "missingDocs": [],
+        "citedStatutes": [
+          {
+            "statute": "Advocates (Remuneration) Order",
+            "section": "Paragraphs 13 & 18",
+            "relevance": "Ascertaining the exact quantum of costs payable between advocate and client lies with the High Court Taxing Officer.",
+            "verbatimExcerpt": "Any dispute strictly concerning the taxation or exact assessment of legal costs payable under the Advocates Remuneration Order shall be submitted to a Taxing Officer of the High Court."
+          }
+        ],
+        "modelVersion": "gemini-2.5-pro-triage"
+      },
+      "auditLogs": [
+        {
+          "id": "aud-006",
+          "actorName": "Digital Intake Registry",
+          "actorRole": "complainant",
+          "action": "Complaint Registered (Flagged Fee-Dispute Boundary)",
+          "previousState": null,
+          "newState": "UNDER_REVIEW",
+          "createdAt": "2026-12-02T13:15:00Z"
+        }
+      ],
+      "smsFeed": [
+        {
+          "id": "sms-005",
+          "channel": "SMS",
+          "recipientMasked": "+254 701 *** 980",
+          "messageEn": "ACC Registry: File ACC/2026/KLF/0445 received and routed to State Counsel for Fee-Taxation boundary review.",
+          "messageSw": "Tume ya ACC: Jalada ACC/2026/KLF/0445 limepokewa na kupelekwa kwa Wakili wa Serikali.",
+          "sentAt": "2026-12-02T13:16:00Z"
+        }
+      ]
+    },
+    {
+      "id": "case-005",
+      "fileRefNo": "ACC/2026/KBU/0451",
+      "trackingCode": "ACC-TRK-5102",
+      "complainantName": "Esther Wanjiru Maina",
+      "complainantPhone": "+254720118904",
+      "complainantIdNumber": "24509111",
+      "county": "Kiambu",
+      "advocateId": "adv-004",
+      "respondentNameRaw": "Peter Mwangi Njoroge (Wakili Mtaani)",
+      "respondentLskRaw": "Unknown",
+      "respondentPcStatus": "unregistered_suspect",
+      "respondentCategory": "private_advocate",
+      "complaintText": "I paid KES 95,000 via M-Pesa to Peter Mwangi Njoroge in Ruiru who claimed to be an advocate to draft land transfer papers. Later the Lands Registry rejected the documents and I discovered his name is not on the LSK portal.",
+      "language": "en",
+      "status": "UNDER_REVIEW",
+      "aiRecommendedTrack": "REJECT_OR_REDIRECT",
+      "officerAssignedTrack": null,
+      "isThirdPartyFiling": false,
+      "authorizationLetterAttached": false,
+      "matterCategory": "conveyancing",
+      "priorWrittenComplaint": false,
+      "advocateSuedForFees": "no",
+      "feeDisputeOnlyAmount": false,
+      "newAdvocateContactConsent": true,
+      "desiredRemedies": [
+        "refund_account",
+        "disciplinary_action"
+      ],
+      "structuredMatterDetails": {
+        "titleLrNumber": "Ruiru/Ruiru East Block 2/4410",
+        "transactionValueKes": "95,000"
+      },
+      "declarationSignedAt": "2026-12-04T10:20:00Z",
+      "declarationSignature": "Esther Wanjiru Maina",
+      "adtCauseNumber": null,
+      "advocateResponseDueAt": null,
+      "createdAt": "2026-12-04T10:20:00Z",
+      "updatedAt": "2026-12-04T10:22:00Z",
+      "evidenceFiles": [
+        {
+          "id": "ev-007",
+          "docType": "M-Pesa Statement",
+          "fileName": "ruiru_transfer_mpesa.jpg",
+          "uploadedAt": "2026-12-04T10:19:00Z",
+          "fileSizeKb": 280,
+          "isVerified": false,
+          "ocrTextRaw": "UCJ77P10Q9 Confirmed. Ksh95,000.00 sent to PETER MWANGI NJOROGE 0722100400 on 19/10/2026."
+        }
+      ],
+      "aiAssessment": {
+        "recommendedTrack": "REJECT_OR_REDIRECT",
+        "confidence": 0.96,
+        "jurisdictionValid": false,
+        "redirectInstitution": "LSK Compliance & Practice Standards + Directorate of Criminal Investigations (DCI)",
+        "matterCategory": "conveyancing",
+        "admissibilityFlags": {
+          "advocateSuedForFees": false,
+          "thirdPartyAuthorizationNeeded": false
+        },
+        "summaryEn": "Masquerader Alert (SOPPEC-1 / Advocates Act s. 31 & s. 33): Respondent has no LSK Roll admission record. Because ACC disciplinary jurisdiction applies strictly to enrolled advocates, matter must be referred immediately to LSK Compliance & Police for criminal prosecution of unqualified practice.",
+        "summarySw": "Tahadhari ya Tapeli (SOPPEC-1): Mlalamikiwa hajasajiliwa katika sajili ya mawakili (LSK). Kesi hii inapaswa kupelekwa kwa Kitengo cha Uzingatiaji cha LSK na Polisi (DCI) kwa mashtaka ya jinai.",
+        "misconductCategories": [
+          "Unqualified Person / Masquerading as an Advocate"
+        ],
+        "soppecCodes": [
+          "SOPPEC-1"
+        ],
+        "feeDisputeRoute": "not_applicable",
+        "extractedEntities": {
+          "advocateName": "Peter Mwangi Njoroge",
+          "amountKes": 95000,
+          "keyDates": [
+            "2026-10-19"
+          ],
+          "detectedDocTypes": [
+            "M-Pesa Statement"
+          ]
+        },
+        "missingDocs": [
+          "Copy of Rejected Land Transfer Instrument"
+        ],
+        "citedStatutes": [
+          {
+            "statute": "Advocates Act (Cap 16)",
+            "section": "Section 31 & Section 33",
+            "relevance": "Criminalizes unqualified persons acting or pretending to be advocates; enforced by LSK & Police.",
+            "verbatimExcerpt": "No unqualified person shall act as an advocate or wilfully pretend to be an advocate; any person contravening this section commits an offence punishable under the Act."
+          }
+        ],
+        "modelVersion": "gemini-2.5-pro-triage"
+      },
+      "auditLogs": [
+        {
+          "id": "aud-007",
+          "actorName": "Digital Intake Registry",
+          "actorRole": "complainant",
+          "action": "Registered with Masquerader Referral Flag",
+          "previousState": null,
+          "newState": "UNDER_REVIEW",
+          "createdAt": "2026-12-04T10:22:00Z"
+        }
+      ],
+      "smsFeed": [
+        {
+          "id": "sms-006",
+          "channel": "SMS",
+          "recipientMasked": "+254 720 *** 904",
+          "messageEn": "ACC Alert: Respondent not found on LSK Roll. State Counsel reviewing referral to LSK Compliance & DCI.",
+          "messageSw": "Tahadhari ya ACC: Mlalamikiwa hayupo kwenye sajili ya LSK. Inakaguliwa kupelekwa LSK na Polisi.",
+          "sentAt": "2026-12-04T10:25:00Z"
+        }
+      ]
+    },
+    {
+      "id": "case-006",
+      "fileRefNo": "ACC/2026/ELD/0201",
+      "trackingCode": "ACC-TRK-3318",
+      "complainantName": "Paulina Chelangat Rotich",
+      "complainantPhone": "+254710992105",
+      "complainantIdNumber": "22001945",
+      "county": "Uasin Gishu",
+      "advocateId": "adv-003",
+      "respondentNameRaw": "Samuel Kiprop Korir",
+      "respondentLskRaw": "P.105/4105/08",
+      "respondentPcStatus": "struck_off",
+      "respondentCategory": "private_advocate",
+      "complaintText": "Adv. Korir withheld title deeds for Eldoret Municipality Block 9/420 and failed to remit KES 520,000 purchase deposit. ADT issued orders for restitution.",
+      "language": "en",
+      "status": "ADT_HEARING_AND_COMPLIANCE",
+      "aiRecommendedTrack": "INVESTIGATION_TO_ADT",
+      "officerAssignedTrack": "INVESTIGATION_TO_ADT",
+      "isThirdPartyFiling": false,
+      "authorizationLetterAttached": false,
+      "matterCategory": "conveyancing",
+      "priorWrittenComplaint": true,
+      "advocateSuedForFees": "no",
+      "feeDisputeOnlyAmount": false,
+      "newAdvocateContactConsent": true,
+      "desiredRemedies": [
+        "return_docs",
+        "refund_account",
+        "disciplinary_action"
+      ],
+      "structuredMatterDetails": {
+        "titleLrNumber": "Eldoret Municipality Block 9/420",
+        "transactionValueKes": "520,000",
+        "undertakingDate": "2025-11-10"
+      },
+      "declarationSignedAt": "2026-03-14T09:00:00Z",
+      "declarationSignature": "Paulina Chelangat Rotich",
+      "adtCauseNumber": "ADT Cause No. 41 of 2024",
+      "adtPleaHearingDate": "2026-12-15",
+      "adtComplianceStatus": "orders_issued",
+      "advocateResponseDueAt": "2026-04-02T17:00:00Z",
+      "createdAt": "2026-03-14T09:00:00Z",
+      "updatedAt": "2026-11-28T11:45:00Z",
+      "evidenceFiles": [
+        {
+          "id": "ev-008",
+          "docType": "Professional Undertaking",
+          "fileName": "korir_undertaking_2025.pdf",
+          "uploadedAt": "2026-03-14T08:55:00Z",
+          "fileSizeKb": 375,
+          "isVerified": true,
+          "ocrTextRaw": "UNDERTAKING: We Korir & Co. Advocates undertake to release Original Title Eldoret Block 9/420 within 14 days."
+        }
+      ],
+      "aiAssessment": {
+        "recommendedTrack": "INVESTIGATION_TO_ADT",
+        "confidence": 0.95,
+        "jurisdictionValid": true,
+        "redirectInstitution": null,
+        "matterCategory": "conveyancing",
+        "admissibilityFlags": {
+          "advocateSuedForFees": false,
+          "thirdPartyAuthorizationNeeded": false
+        },
+        "summaryEn": "Breach of written professional undertaking and retention of title deed plus KES 520,000 deposit. Consolidated with ADT Cause No. 41 of 2024 for restitution order enforcement.",
+        "summarySw": "Uvunjaji wa ahadi rasmi ya kitaaluma na kuzuia hati miliki pamoja na KES 520,000. Kesi iko katika hatua ya utekelezaji wa amri za ADT.",
+        "misconductCategories": [
+          "Breach of Professional Undertaking",
+          "Withholding Title Deeds & Client Deposit"
+        ],
+        "soppecCodes": [
+          "SOPPEC-9",
+          "SOPPEC-5"
+        ],
+        "feeDisputeRoute": "acc_misconduct",
+        "extractedEntities": {
+          "advocateName": "Samuel Kiprop Korir",
+          "amountKes": 520000,
+          "keyDates": [
+            "2025-11-10"
+          ],
+          "detectedDocTypes": [
+            "Professional Undertaking"
+          ]
+        },
+        "missingDocs": [],
+        "citedStatutes": [
+          {
+            "statute": "LSK Code of Standards",
+            "section": "SOPPEC-9 (Paras 130–134)",
+            "relevance": "Failure to honour professional undertakings is personally enforceable and constitutes professional misconduct.",
+            "verbatimExcerpt": "An advocate shall honour every professional undertaking given in the course of practice within the agreed time or a reasonable time."
+          }
+        ],
+        "modelVersion": "gemini-2.5-pro-triage"
+      },
+      "auditLogs": [
+        {
+          "id": "aud-008",
+          "actorName": "ACC Prosecutor L. Wambua",
+          "actorRole": "prosecutor",
+          "action": "Recorded ADT Restitution Order Compliance Check",
+          "previousState": "PROSECUTION_ADT",
+          "newState": "ADT_HEARING_AND_COMPLIANCE",
+          "createdAt": "2026-11-28T11:45:00Z"
+        }
+      ],
+      "smsFeed": [
+        {
+          "id": "sms-007",
+          "channel": "SMS",
+          "recipientMasked": "+254 710 *** 105",
+          "messageEn": "ACC Compliance: ADT ordered restitution of KES 520,000 and Title Block 9/420. Compliance mention on 15 Dec 2026.",
+          "messageSw": "Utekelezaji wa ACC: ADT imeamuru urejeshwaji wa KES 520,000 na hati miliki. Kutajwa tarehe 15 Des 2026.",
+          "sentAt": "2026-11-28T11:50:00Z"
+        }
+      ]
+    },
+    {
+      "id": "case-007",
+      "fileRefNo": "ACC/2026/NYR/0174",
+      "trackingCode": "ACC-TRK-2109",
+      "complainantName": "James Mwangi Thuita",
+      "complainantPhone": "+254726440912",
+      "complainantIdNumber": "15290876",
+      "county": "Nyeri",
+      "advocateId": "adv-008",
+      "respondentNameRaw": "Grace Muthoni Githinji",
+      "respondentLskRaw": "P.105/11204/20",
+      "respondentPcStatus": "active",
+      "respondentCategory": "private_advocate",
+      "complaintText": "Misunderstanding over file handover timelines following mutual discharge in Nyeri ELC matter. Resolved peacefully through IHADR mediation with full file transfer.",
+      "language": "en",
+      "status": "RESOLVED",
+      "aiRecommendedTrack": "ADR_RECONCILIATION",
+      "officerAssignedTrack": "ADR_RECONCILIATION",
+      "isThirdPartyFiling": false,
+      "authorizationLetterAttached": false,
+      "matterCategory": "general",
+      "priorWrittenComplaint": true,
+      "advocateSuedForFees": "no",
+      "feeDisputeOnlyAmount": false,
+      "newAdvocateContactConsent": true,
+      "desiredRemedies": [
+        "return_docs",
+        "written_apology"
+      ],
+      "structuredMatterDetails": {},
+      "declarationSignedAt": "2026-08-15T14:00:00Z",
+      "declarationSignature": "James Mwangi Thuita",
+      "adtCauseNumber": null,
+      "advocateResponseDueAt": "2026-09-01T17:00:00Z",
+      "createdAt": "2026-08-15T14:00:00Z",
+      "updatedAt": "2026-10-12T10:30:00Z",
+      "evidenceFiles": [
+        {
+          "id": "ev-009",
+          "docType": "Settlement Agreement",
+          "fileName": "ihadr_signed_settlement.pdf",
+          "uploadedAt": "2026-10-12T10:25:00Z",
+          "fileSizeKb": 410,
+          "isVerified": true,
+          "ocrTextRaw": "SIGNED IHADR SETTLEMENT: File handed over to new advocate on 10 Oct 2026. Both parties confirm matter settled."
+        }
+      ],
+      "aiAssessment": {
+        "recommendedTrack": "ADR_RECONCILIATION",
+        "confidence": 0.91,
+        "jurisdictionValid": true,
+        "redirectInstitution": null,
+        "matterCategory": "general",
+        "admissibilityFlags": {
+          "advocateSuedForFees": false,
+          "thirdPartyAuthorizationNeeded": false
+        },
+        "summaryEn": "Amicable file handover dispute resolved under IHADR mediation. Signed settlement agreement recorded and case closed.",
+        "summarySw": "Mgogoro wa kukabidhi jalada ulitatuliwa kwa amani kupitia usuluhishi wa IHADR.",
+        "misconductCategories": [
+          "File Handover Delay upon Discharge"
+        ],
+        "soppecCodes": [
+          "SOPPEC-3"
+        ],
+        "feeDisputeRoute": "not_applicable",
+        "extractedEntities": {
+          "advocateName": "Grace Muthoni Githinji",
+          "amountKes": null,
+          "keyDates": [
+            "2026-10-10"
+          ],
+          "detectedDocTypes": [
+            "Settlement Agreement"
+          ]
+        },
+        "missingDocs": [],
+        "citedStatutes": [
+          {
+            "statute": "Advocates Act (Cap 16)",
+            "section": "Section 53(5)",
+            "relevance": "Statutory reconciliation closure.",
+            "verbatimExcerpt": "Upon execution of a settlement agreement facilitated by the Commission, the complaint stands resolved and closed."
+          }
+        ],
+        "modelVersion": "gemini-2.5-pro-triage"
+      },
+      "auditLogs": [
+        {
+          "id": "aud-009",
+          "actorName": "IHADR Mediator S. Kiptoo",
+          "actorRole": "ihadr_mediator",
+          "action": "Recorded Signed IHADR Settlement & Closed File",
+          "previousState": "IHADR_MEDIATION",
+          "newState": "RESOLVED",
+          "createdAt": "2026-10-12T10:30:00Z"
+        }
+      ],
+      "smsFeed": [
+        {
+          "id": "sms-008",
+          "channel": "SMS",
+          "recipientMasked": "+254 726 *** 912",
+          "messageEn": "ACC IHADR: Your matter ACC/2026/NYR/0174 is marked RESOLVED following signed settlement.",
+          "messageSw": "ACC IHADR: Kesi yako ACC/2026/NYR/0174 imekamilika baada ya makubaliano kusainiwa.",
+          "sentAt": "2026-10-12T10:35:00Z"
+        }
+      ]
+    },
+    {
+      "id": "case-008",
+      "fileRefNo": "ACC/2026/MKS/0460",
+      "trackingCode": "ACC-TRK-9907",
+      "complainantName": "Beatrice Nduku Mutiso",
+      "complainantPhone": "+254791003421",
+      "complainantIdNumber": "36712049",
+      "county": "Machakos",
+      "advocateId": "adv-006",
+      "respondentNameRaw": "David Mutua Musyoka",
+      "respondentLskRaw": "P.105/5190/10",
+      "respondentPcStatus": "inactive",
+      "respondentCategory": "private_advocate",
+      "complaintText": "Paid KES 120,000 for conveyance and received vague WhatsApp voice notes for months without updates.",
+      "language": "en",
+      "status": "RECEIVED",
+      "aiRecommendedTrack": "PENDING_MANUAL_REVIEW",
+      "officerAssignedTrack": null,
+      "isThirdPartyFiling": false,
+      "authorizationLetterAttached": false,
+      "matterCategory": "conveyancing",
+      "priorWrittenComplaint": false,
+      "advocateSuedForFees": "no",
+      "feeDisputeOnlyAmount": false,
+      "newAdvocateContactConsent": false,
+      "desiredRemedies": [
+        "explanation_update",
+        "refund_account"
+      ],
+      "structuredMatterDetails": {
+        "titleLrNumber": "Mavoko Town Block 3/1182",
+        "transactionValueKes": "120,000"
+      },
+      "declarationSignedAt": "2026-12-07T16:15:00Z",
+      "declarationSignature": "Beatrice Nduku Mutiso",
+      "adtCauseNumber": null,
+      "advocateResponseDueAt": null,
+      "createdAt": "2026-12-07T16:15:00Z",
+      "updatedAt": "2026-12-07T16:15:00Z",
+      "evidenceFiles": [
+        {
+          "id": "ev-010",
+          "docType": "Receipt Photo (Low Res)",
+          "fileName": "handwritten_receipt_blur.jpg",
+          "uploadedAt": "2026-12-07T16:14:00Z",
+          "fileSizeKb": 145,
+          "isVerified": false,
+          "ocrTextRaw": "[Partial OCR] Received ... 120,000 ... Musyoka ... 2026 (signature illegible)."
+        }
+      ],
+      "aiAssessment": {
+        "recommendedTrack": "PENDING_MANUAL_REVIEW",
+        "confidence": 0.58,
+        "jurisdictionValid": true,
+        "redirectInstitution": null,
+        "matterCategory": "conveyancing",
+        "admissibilityFlags": {
+          "advocateSuedForFees": false,
+          "thirdPartyAuthorizationNeeded": false
+        },
+        "summaryEn": "AI Confidence below 0.65 threshold (0.58) due to low-resolution handwritten receipt and inactive 2026 PC status. Routed automatically to Manual Review queue without halting registry intake.",
+        "summarySw": "Uhakika wa uchambuzi uko chini ya 0.65 (0.58) kutokana na picha hafifu ya risiti. Jalada limepelekwa kwa ukaguzi wa moja kwa moja wa Afisa.",
+        "misconductCategories": [
+          "Unlicensed/Inactive PC Practice Risk",
+          "Client Care Delay"
+        ],
+        "soppecCodes": [
+          "SOPPEC-1",
+          "SOPPEC-3"
+        ],
+        "feeDisputeRoute": "acc_misconduct",
+        "extractedEntities": {
+          "advocateName": "David Mutua Musyoka",
+          "amountKes": 120000,
+          "keyDates": [
+            "2026"
+          ],
+          "detectedDocTypes": [
+            "Receipt Photo (Low Res)"
+          ]
+        },
+        "missingDocs": [
+          "Clear Copy of Sale Agreement",
+          "Copy of National ID"
+        ],
+        "citedStatutes": [
+          {
+            "statute": "Advocates Act (Cap 16)",
+            "section": "Section 9 & Section 34",
+            "relevance": "Practicing without a current annual Practicing Certificate.",
+            "verbatimExcerpt": "No person shall be qualified to act as an advocate unless they hold a valid Practicing Certificate for the current year."
+          }
+        ],
+        "modelVersion": "gemini-2.5-pro-triage"
+      },
+      "auditLogs": [
+        {
+          "id": "aud-010",
+          "actorName": "Digital Intake Registry",
+          "actorRole": "complainant",
+          "action": "Registered (Confidence < 0.65 — Auto-Routed to PENDING_MANUAL_REVIEW)",
+          "previousState": null,
+          "newState": "RECEIVED",
+          "createdAt": "2026-12-07T16:15:10Z"
+        }
+      ],
+      "smsFeed": [
+        {
+          "id": "sms-009",
+          "channel": "SMS",
+          "recipientMasked": "+254 791 *** 421",
+          "messageEn": "ACC Registry: File ACC/2026/MKS/0460 registered. Tracking Code: ACC-TRK-9907.",
+          "messageSw": "Tume ya ACC: Jalada ACC/2026/MKS/0460 limesajiliwa. Nambari: ACC-TRK-9907.",
+          "sentAt": "2026-12-07T16:16:00Z"
+        }
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-08T20:54:59.230Z"
+}
