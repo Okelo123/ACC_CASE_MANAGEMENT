@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
   Briefcase,
   Calendar,
@@ -14,24 +15,26 @@ import {
   getCasePriorityScore,
   getCaseSeverity,
 } from '../../lib/caseHelpers';
-import { Advocate, CaseRecord, Language, SeverityLevel } from '../../types/acc';
+import { useAdvocatesQuery } from '../../services/advocates.service';
+import { useCasesQuery } from '../../services/cases.service';
+import { CaseRecord, Language, SeverityLevel } from '../../types/acc';
 
 interface InvestigatorWorkspaceProps {
   lang: Language;
-  cases: CaseRecord[];
-  advocates: Advocate[];
   onOpenDossier: (caseId: string) => void;
   onViewAdvocateProfile: (advocateId: string) => void;
 }
 
 export function InvestigatorWorkspace({
-  cases,
-  advocates,
   onOpenDossier,
   onViewAdvocateProfile,
 }: InvestigatorWorkspaceProps) {
   const [severityFilter, setSeverityFilter] = useState<'ALL' | SeverityLevel>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const { data: casesRaw = [], isLoading, error } = useCasesQuery(true);
+  const { data: advocates = [] } = useAdvocatesQuery();
+  const cases = casesRaw as CaseRecord[];
 
   const assignedCases = [...cases]
     .filter((c) => {
@@ -66,7 +69,7 @@ export function InvestigatorWorkspace({
               <span>Investigator Workspace · Review &amp; Investigation Division</span>
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1F3A]">
-              My Assigned Cases
+              Assigned Investigation Docket
             </h1>
             <p className="text-xs sm:text-sm text-[#475569]">
               Prioritized docket ordered by AI severity &amp; statutory response deadlines. Click any card to open the 3-panel legal workspace.
@@ -105,8 +108,18 @@ export function InvestigatorWorkspace({
         </div>
       </div>
 
-      {/* Assigned Case Cards Grid */}
-      {assignedCases.length === 0 ? (
+      {error && (
+        <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] rounded-2xl p-5 text-xs font-semibold flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{error instanceof Error ? error.message : 'Unable to load assigned cases.'}</span>
+        </div>
+      )}
+
+      {isLoading ? (
+        <div className="surface-card rounded-2xl p-10 text-center text-sm text-[#64748B]">
+          Loading assigned statutory files...
+        </div>
+      ) : assignedCases.length === 0 ? (
         <div className="surface-card rounded-2xl p-10 text-center text-sm text-[#64748B]">
           No assigned cases match your selected risk filter or search query.
         </div>

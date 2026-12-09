@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -6,6 +6,7 @@ import {
   BookOpen,
   Calendar,
   CheckCircle2,
+  ExternalLink,
   Eye,
   EyeOff,
   FileText,
@@ -17,8 +18,9 @@ import {
   ShieldCheck,
   Sparkles,
   X,
+  XCircle,
 } from 'lucide-react';
-import { SOPPEC_TAXONOMY } from '../../data/mockData';
+import { SOPPEC_TAXONOMY } from '../../data/soppecTaxonomy';
 import {
   getAdvocateIntegrityScore,
   getAssignedOfficerName,
@@ -31,43 +33,32 @@ import {
   getSimilarCasesForRecord,
 } from '../../lib/caseHelpers';
 import { maskKenyanPii } from '../../lib/piiMasking';
-import { generateAffidavitOfCharge, generateNoticeToAdvocate } from '../../lib/triageEngine';
+import { useAdvocatesQuery } from '../../services/advocates.service';
 import {
-  Advocate,
+  casesService,
+  useAddNoteMutation,
+  useCasesQuery,
+  useOfficerCaseQuery,
+  useOfficerDecisionMutation,
+  useRunGeminiAnalysisMutation,
+} from '../../services/cases.service';
+import {
   CaseRecord,
   CaseStatus,
   CaseTrack,
   CitedStatute,
-  DemoRole,
   Language,
+  UserProfile,
 } from '../../types/acc';
+import { PrintDraftButton } from './PrintDraftButton';
 
 interface CaseDossierProps {
   lang: Language;
-  role: DemoRole;
-  caseItem: CaseRecord;
-  allCases: CaseRecord[];
-  advocates: Advocate[];
+  currentUser: UserProfile;
+  caseId: string;
   onBack: () => void;
   onOpenDossier: (caseId: string) => void;
   onViewAdvocateProfile: (advocateId: string) => void;
-  onCaseRefreshed: (updated: CaseRecord) => void;
-  onAddNote: (caseId: string, note: string) => Promise<void> | void;
-  onUpdateCase: (
-    caseId: string,
-    updates: {
-      newStatus: CaseStatus;
-      assignedTrack?: CaseTrack;
-      hearingDate?: string | null;
-      actionLabel: string;
-      overrideReason?: string;
-      dueDate?: string;
-      adtCauseNumber?: string;
-      adtComplianceStatus?: CaseRecord['adtComplianceStatus'];
-      smsMessageEn?: string;
-      smsMessageSw?: string;
-    }
-  ) => Promise<void> | void;
 }
 
 const STATUS_OPTIONS: { value: CaseStatus; label: string }[] = [
@@ -83,62 +74,88 @@ const STATUS_OPTIONS: { value: CaseStatus; label: string }[] = [
 
 export function CaseDossier({
   lang,
-  role,
-  caseItem,
-  allCases,
-  advocates,
+  currentUser,
+  caseId,
   onBack,
   onOpenDossier,
   onViewAdvocateProfile,
-  onCaseRefreshed,
-  onAddNote,
-  onUpdateCase,
 }: CaseDossierProps) {
+  const { data: caseItem, isLoading, error } = useOfficerCaseQuery(caseId, true);
+  const { data: allCasesRaw = [] } = useCasesQuery(true);
+  const { data: advocates = [] } = useAdvocatesQuery();
+  const allCases = allCasesRaw as CaseRecord[];
+
+  const decisionMutation = useOfficerDecisionMutation();
+  const noteMutation = useAddNoteMutation();
+  const analysisMutation = useRunGeminiAnalysisMutation();
+
   const [piiMasked, setPiiMasked] = useState(true);
   const [summaryLang, setSummaryLang] = useState<Language>(lang);
-  const [selectedStatute, setSelectedStatute] = useState<CitedStatute | null>(
-    caseItem.aiAssessment.citedStatutes[0] ?? null
-  );
+  const [selectedStatute, setSelectedStatute] = useState<CitedStatute | null>(null);
 
-  // Actions State
-  const [statusSelect, setStatusSelect] = useState<CaseStatus>(caseItem.status);
+  const [statusSelect, setStatusSelect] = useState<CaseStatus>('UNDER_REVIEW');
   const [noteInput, setNoteInput] = useState('');
-  const [isSavingNote, setIsSavingNote] = useState(false);
-  const [hearingDateInput, setHearingDateInput] = useState(
-    caseItem.hearingDate?.slice(0, 10) || '2027-01-14'
-  );
-
-  // Discretionary Advocate Response Deadline
-  const [discretionaryDueDate, setDiscretionaryDueDate] = useState(
-    caseItem.advocateResponseDueAt?.slice(0, 10) || getCaseDeadline(caseItem)
-  );
-  const [overrideTrack, setOverrideTrack] = useState<CaseTrack>(
-    caseItem.officerAssignedTrack ?? caseItem.aiRecommendedTrack
-  );
+  const [hearingDateInput, setHearingDateInput] = useState('2027-01-14');
+  const [discretionaryDueDate, setDiscretionaryDueDate] = useState('2026-12-22');
+  const [overrideTrack, setOverrideTrack] = useState<CaseTrack>('INVESTIGATION_TO_ADT');
   const [overrideReason, setOverrideReason] = useState('');
   const [showOverrideBox, setShowOverrideBox] = useState(false);
 
-  // ADT Cause & Compliance
-  const [adtCauseInput, setAdtCauseInput] = useState(caseItem.adtCauseNumber || '');
-  const [adtCompliance, setAdtCompliance] = useState<CaseRecord['adtComplianceStatus']>(
-    caseItem.adtComplianceStatus || 'pending_filing'
-  );
+  const [adtCauseInput, setAdtCauseInput] = useState('');
+  const [adtCompliance, setAdtCompliance] =
+    useState<CaseRecord['adtComplianceStatus']>('pending_filing');
 
-  // Document Modal (Notice / Affidavit) & Feedback
   const [docModal, setDocModal] = useState<{ title: string; body: string } | null>(null);
+  const [isDraftingDoc, setIsDraftingDoc] = useState(false);
   const [actionFeedback, setActionFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(
     null
   );
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  const actorName =
-    role === 'prosecutor'
-      ? 'ACC Prosecutor L. Wambua'
-      : role === 'ihadr_mediator'
-      ? 'IHADR Mediator S. Kiptoo'
-      : role === 'admin'
-      ? 'Commission Secretary'
-      : 'State Counsel M. Ndungu';
+  useEffect(() => {
+    if (!caseItem) return;
+    setStatusSelect(caseItem.status);
+    setSelectedStatute(caseItem.aiAssessment.citedStatutes[0] ?? null);
+    setHearingDateInput(caseItem.hearingDate?.slice(0, 10) || '2027-01-14');
+    setDiscretionaryDueDate(
+      caseItem.advocateResponseDueAt?.slice(0, 10) || getCaseDeadline(caseItem)
+    );
+    setOverrideTrack(caseItem.officerAssignedTrack ?? caseItem.aiRecommendedTrack);
+    setAdtCauseInput(caseItem.adtCauseNumber || '');
+    setAdtCompliance(caseItem.adtComplianceStatus || 'pending_filing');
+  }, [caseItem]);
+
+  const triggerFeedback = (msg: string, type: 'ok' | 'err' = 'ok') => {
+    setActionFeedback({ type, msg });
+    window.setTimeout(() => setActionFeedback(null), 5000);
+  };
+
+  if (isLoading && !caseItem) {
+    return (
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="surface-card rounded-2xl p-10 text-center text-sm text-[#64748B]">
+          Loading complete officer dossier from registry...
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !caseItem) {
+    return (
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-4">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] hover:underline"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back to Investigator Queue</span>
+        </button>
+        <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] rounded-2xl p-6 text-sm">
+          {error instanceof Error ? error.message : 'Unable to load officer dossier.'}
+        </div>
+      </div>
+    );
+  }
 
   const linkedAdvocate = caseItem.advocateId
     ? advocates.find((a) => a.id === caseItem.advocateId) ?? null
@@ -152,112 +169,144 @@ export function CaseDossier({
   const similarCases = getSimilarCasesForRecord(caseItem, allCases);
   const assignedOfficer = getAssignedOfficerName(caseItem);
 
-  const triggerFeedback = (msg: string, type: 'ok' | 'err' = 'ok') => {
-    setActionFeedback({ type, msg });
-    setTimeout(() => setActionFeedback(null), 5000);
+  const handleRunServerAnalysis = async () => {
+    try {
+      const res = await analysisMutation.mutateAsync(caseItem.id);
+      if (res.caseRecord) {
+        setSelectedStatute(res.caseRecord.aiAssessment.citedStatutes[0] ?? null);
+      }
+      triggerFeedback('AI legal intelligence brief refreshed from live Gemini server engine.');
+    } catch (err) {
+      triggerFeedback(
+        err instanceof Error ? err.message : 'Unable to run statutory analysis.',
+        'err'
+      );
+    }
   };
 
-  const handleRunServerAnalysis = async () => {
-    setIsAnalyzing(true);
+  const handleQuickAction = async (
+    decisionAction: 'Approve' | 'Reject' | 'Request evidence' | 'Escalate' | 'Close case'
+  ) => {
     try {
-      const res = await fetch('/api/triage/analyze', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ caseId: caseItem.id }),
+      const res = await decisionMutation.mutateAsync({
+        caseId: caseItem.id,
+        decisionAction,
+        smsMessageEn:
+          decisionAction === 'Request evidence'
+            ? `ACC Request: Please upload ${
+                caseItem.aiAssessment.missingDocs.join(', ') || 'supporting copies'
+              } using tracking code ${caseItem.trackingCode}.`
+            : `ACC Update: Your file ${caseItem.fileRefNo} action (${decisionAction}) has been recorded.`,
+        smsMessageSw:
+          decisionAction === 'Request evidence'
+            ? `Ombi la ACC: Tafadhali pakia ${
+                caseItem.aiAssessment.missingDocs.join(', ') || 'nakala za ziada'
+              } kupitia ${caseItem.trackingCode}.`
+            : `Taarifa ya ACC: Hatua (${decisionAction}) imerekodiwa kwa ${caseItem.fileRefNo}.`,
       });
-      const data = (await res.json()) as {
-        caseRecord?: CaseRecord;
-        error?: string;
-      };
-      if (!res.ok || !data.caseRecord) {
-        triggerFeedback(data.error || 'Unable to run external statutory analysis.', 'err');
-        return;
+      if (res.caseRecord) {
+        setStatusSelect(res.caseRecord.status);
       }
-      onCaseRefreshed(data.caseRecord);
-      setSelectedStatute(data.caseRecord.aiAssessment.citedStatutes[0] ?? null);
-      triggerFeedback('AI legal intelligence brief refreshed from server analysis engine.');
-    } catch {
-      triggerFeedback('Network error contacting analysis endpoint.', 'err');
-    } finally {
-      setIsAnalyzing(false);
+      triggerFeedback(`Decision "${decisionAction}" saved and citizen notification dispatched.`);
+    } catch (err) {
+      triggerFeedback(
+        err instanceof Error ? err.message : 'Unable to record officer decision.',
+        'err'
+      );
     }
   };
 
   const handleUpdateStatusAction = async () => {
-    await onUpdateCase(caseItem.id, {
-      newStatus: statusSelect,
-      actionLabel: `${actorName}: Updated Case Status to ${statusSelect}`,
-      smsMessageEn: `ACC Update: Your complaint ${caseItem.fileRefNo} status is now ${statusSelect.replace(/_/g, ' ')}.`,
-      smsMessageSw: `Taarifa ya ACC: Hali ya malalamishi ${caseItem.fileRefNo} sasa ni ${statusSelect.replace(/_/g, ' ')}.`,
-    });
-    triggerFeedback(`Status updated to ${statusSelect} and persisted to Audit Trail.`);
+    try {
+      await decisionMutation.mutateAsync({
+        caseId: caseItem.id,
+        decisionAction: 'Update',
+        newStatus: statusSelect,
+        actionLabel: `${currentUser.fullName}: Updated Case Status to ${statusSelect}`,
+        smsMessageEn: `ACC Update: Your complaint ${caseItem.fileRefNo} status is now ${statusSelect.replace(/_/g, ' ')}.`,
+        smsMessageSw: `Taarifa ya ACC: Hali ya malalamishi ${caseItem.fileRefNo} sasa ni ${statusSelect.replace(/_/g, ' ')}.`,
+      });
+      triggerFeedback(`Status updated to ${statusSelect} and persisted to Audit Trail.`);
+    } catch (err) {
+      triggerFeedback(err instanceof Error ? err.message : 'Status update failed.', 'err');
+    }
   };
 
   const handleAssignHearing = async () => {
     if (!hearingDateInput) return;
-    await onUpdateCase(caseItem.id, {
-      newStatus: 'ADT_HEARING_AND_COMPLIANCE',
-      hearingDate: hearingDateInput,
-      actionLabel: `${actorName}: Assigned Hearing Date (${hearingDateInput})`,
-      smsMessageEn: `ACC Hearing Notice: ${caseItem.fileRefNo} listed for hearing on ${hearingDateInput}.`,
-      smsMessageSw: `Notisi ya Kusikilizwa ACC: Kesi ${caseItem.fileRefNo} itasikilizwa tarehe ${hearingDateInput}.`,
-    });
-    triggerFeedback(`Hearing date ${hearingDateInput} assigned and citizen notified.`);
+    try {
+      await decisionMutation.mutateAsync({
+        caseId: caseItem.id,
+        decisionAction: 'Update',
+        newStatus: 'ADT_HEARING_AND_COMPLIANCE',
+        hearingDate: hearingDateInput,
+        actionLabel: `${currentUser.fullName}: Assigned Hearing Date (${hearingDateInput})`,
+        smsMessageEn: `ACC Hearing Notice: ${caseItem.fileRefNo} listed for hearing on ${hearingDateInput}.`,
+        smsMessageSw: `Notisi ya Kusikilizwa ACC: Kesi ${caseItem.fileRefNo} itasikilizwa tarehe ${hearingDateInput}.`,
+      });
+      triggerFeedback(`Hearing date ${hearingDateInput} assigned and citizen notified.`);
+    } catch (err) {
+      triggerFeedback(err instanceof Error ? err.message : 'Failed to assign hearing.', 'err');
+    }
   };
 
   const handleSaveNote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!noteInput.trim()) return;
-    setIsSavingNote(true);
     try {
-      await onAddNote(caseItem.id, noteInput.trim());
+      await noteMutation.mutateAsync({ caseId: caseItem.id, note: noteInput.trim() });
       setNoteInput('');
       triggerFeedback('Investigation note saved to case file & audit trail.');
-    } finally {
-      setIsSavingNote(false);
+    } catch (err) {
+      triggerFeedback(err instanceof Error ? err.message : 'Unable to save note.', 'err');
     }
   };
 
-  const handleConfirmTrack = async () => {
-    const targetTrack = caseItem.aiRecommendedTrack;
-    const nextStatus: CaseStatus =
-      targetTrack === 'ADR_RECONCILIATION'
-        ? 'IHADR_MEDIATION'
-        : targetTrack === 'REJECT_OR_REDIRECT'
-        ? 'REJECTED_CLOSED'
-        : 'UNDER_REVIEW';
-
-    setStatusSelect(nextStatus);
-    await onUpdateCase(caseItem.id, {
-      newStatus: nextStatus,
-      assignedTrack: targetTrack,
-      actionLabel: `${actorName}: Confirmed Division Track (${targetTrack})`,
-      smsMessageEn: `ACC Update: Your file ${caseItem.fileRefNo} has been assigned to ${targetTrack.replace(/_/g, ' ')}.`,
-      smsMessageSw: `Taarifa ya ACC: Jalada ${caseItem.fileRefNo} limepangwa kwa ${targetTrack.replace(/_/g, ' ')}.`,
-    });
-    triggerFeedback(`Division track ${targetTrack} confirmed and logged in Audit Trail.`);
-  };
-
   const handleIssueNotice = async () => {
-    setStatusSelect('AWAITING_ADVOCATE_RESPONSE');
-    await onUpdateCase(caseItem.id, {
-      newStatus: 'AWAITING_ADVOCATE_RESPONSE',
-      dueDate: `${discretionaryDueDate}T17:00:00Z`,
-      actionLabel: `Issued Statutory Notice to Advocate (Deadline: ${discretionaryDueDate})`,
-      smsMessageEn: `ACC Update: Formal inquiry letter issued to ${caseItem.respondentNameRaw}. Response due ${discretionaryDueDate}.`,
-      smsMessageSw: `Taarifa ya ACC: Barua ya uchunguzi imetumwa kwa ${caseItem.respondentNameRaw}. Majibu kufikia ${discretionaryDueDate}.`,
-    });
-    setDocModal({
-      title: 'Draft Statutory Notice to Advocate (Section 53 Advocates Act)',
-      body: generateNoticeToAdvocate(caseItem, discretionaryDueDate),
-    });
+    setIsDraftingDoc(true);
+    try {
+      await decisionMutation.mutateAsync({
+        caseId: caseItem.id,
+        decisionAction: 'Request evidence',
+        newStatus: 'AWAITING_ADVOCATE_RESPONSE',
+        dueDate: `${discretionaryDueDate}T17:00:00Z`,
+        actionLabel: `Issued Statutory Notice to Advocate (Deadline: ${discretionaryDueDate})`,
+        smsMessageEn: `ACC Update: Formal inquiry letter issued to ${caseItem.respondentNameRaw}. Response due ${discretionaryDueDate}.`,
+        smsMessageSw: `Taarifa ya ACC: Barua ya uchunguzi imetumwa kwa ${caseItem.respondentNameRaw}. Majibu kufikia ${discretionaryDueDate}.`,
+      });
+      const draft = await casesService.draftDocument({
+        caseId: caseItem.id,
+        documentType: 'notice_to_advocate',
+        deadlineDate: discretionaryDueDate,
+      });
+      setDocModal(draft);
+      triggerFeedback('Section 53 Notice drafted with Gemini AI and milestone recorded.');
+    } catch (err) {
+      triggerFeedback(
+        err instanceof Error ? err.message : 'Unable to draft Notice to Advocate.',
+        'err'
+      );
+    } finally {
+      setIsDraftingDoc(false);
+    }
   };
 
-  const handleDraftAffidavit = () => {
-    setDocModal({
-      title: 'Draft Statement & Affidavit of Charge (ADT Prosecution)',
-      body: generateAffidavitOfCharge(caseItem),
-    });
+  const handleDraftAffidavit = async () => {
+    setIsDraftingDoc(true);
+    try {
+      const draft = await casesService.draftDocument({
+        caseId: caseItem.id,
+        documentType: 'affidavit_of_charge',
+      });
+      setDocModal(draft);
+    } catch (err) {
+      triggerFeedback(
+        err instanceof Error ? err.message : 'Unable to draft Affidavit of Charge.',
+        'err'
+      );
+    } finally {
+      setIsDraftingDoc(false);
+    }
   };
 
   const handleOverrideSubmit = async () => {
@@ -272,16 +321,21 @@ export function CaseDossier({
         ? 'REJECTED_CLOSED'
         : 'PROSECUTION_ADT';
 
-    setStatusSelect(nextStatus);
-    await onUpdateCase(caseItem.id, {
-      newStatus: nextStatus,
-      assignedTrack: overrideTrack,
-      overrideReason: overrideReason.trim(),
-      actionLabel: `Reassigned Division Track -> ${overrideTrack}`,
-    });
-    setShowOverrideBox(false);
-    setOverrideReason('');
-    triggerFeedback('Division reassignment and statutory justification recorded.');
+    try {
+      await decisionMutation.mutateAsync({
+        caseId: caseItem.id,
+        decisionAction: 'Update',
+        newStatus: nextStatus,
+        assignedTrack: overrideTrack,
+        overrideReason: overrideReason.trim(),
+        actionLabel: `Reassigned Division Track -> ${overrideTrack}`,
+      });
+      setShowOverrideBox(false);
+      setOverrideReason('');
+      triggerFeedback('Division reassignment and statutory justification recorded.');
+    } catch (err) {
+      triggerFeedback(err instanceof Error ? err.message : 'Override failed.', 'err');
+    }
   };
 
   const handleSaveAdtCause = async () => {
@@ -290,26 +344,21 @@ export function CaseDossier({
       adtCompliance === 'orders_issued' || adtCompliance === 'complied'
         ? 'ADT_HEARING_AND_COMPLIANCE'
         : 'PROSECUTION_ADT';
-    setStatusSelect(nextStatus);
-    await onUpdateCase(caseItem.id, {
-      newStatus: nextStatus,
-      adtCauseNumber: adtCauseInput.trim(),
-      adtComplianceStatus: adtCompliance,
-      actionLabel: `Updated ADT Registry (${adtCauseInput.trim()} · ${adtCompliance})`,
-      smsMessageEn: `ACC ADT Update: Cause No. ${adtCauseInput.trim()} recorded (${adtCompliance?.replace(/_/g, ' ')}).`,
-      smsMessageSw: `Taarifa ya ADT: Kesi Na. ${adtCauseInput.trim()} imerekodiwa.`,
-    });
-    triggerFeedback('ADT Cause Number & compliance milestone saved.');
-  };
-
-  const handleRequestEvidence = async () => {
-    await onUpdateCase(caseItem.id, {
-      newStatus: caseItem.status,
-      actionLabel: 'Dispatched SMS/WhatsApp Evidence Request to Complainant',
-      smsMessageEn: `ACC Request: Please upload ${caseItem.aiAssessment.missingDocs.join(', ') || 'supporting copies'} using tracking code ${caseItem.trackingCode}.`,
-      smsMessageSw: `Ombi la ACC: Tafadhali pakia ${caseItem.aiAssessment.missingDocs.join(', ') || 'nakala za ziada'} kupitia ${caseItem.trackingCode}.`,
-    });
-    triggerFeedback('Evidence request sent to Citizen SMS/WhatsApp feed.');
+    try {
+      await decisionMutation.mutateAsync({
+        caseId: caseItem.id,
+        decisionAction: 'Update',
+        newStatus: nextStatus,
+        adtCauseNumber: adtCauseInput.trim(),
+        adtComplianceStatus: adtCompliance,
+        actionLabel: `Updated ADT Registry (${adtCauseInput.trim()} · ${adtCompliance})`,
+        smsMessageEn: `ACC ADT Update: Cause No. ${adtCauseInput.trim()} recorded (${adtCompliance?.replace(/_/g, ' ')}).`,
+        smsMessageSw: `Taarifa ya ADT: Kesi Na. ${adtCauseInput.trim()} imerekodiwa.`,
+      });
+      triggerFeedback('ADT Cause Number & compliance milestone saved.');
+    } catch (err) {
+      triggerFeedback(err instanceof Error ? err.message : 'Unable to update ADT cause.', 'err');
+    }
   };
 
   const narrativeDisplay = piiMasked
@@ -335,7 +384,9 @@ export function CaseDossier({
           <div className="text-xs font-mono text-[#475569] flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
             <span>Status: {caseItem.status}</span>
             <span>·</span>
-            <span>Priority {priorityScore}/100 ({severity})</span>
+            <span>
+              Priority {priorityScore}/100 ({severity})
+            </span>
             <span>·</span>
             <span>Assigned: {assignedOfficer}</span>
             {caseItem.hearingDate && (
@@ -352,12 +403,14 @@ export function CaseDossier({
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
-            disabled={isAnalyzing}
+            disabled={analysisMutation.isPending}
             onClick={handleRunServerAnalysis}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0B1F3A] bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] rounded-xl transition-colors whitespace-nowrap shrink-0 min-h-[40px] disabled:opacity-60"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isAnalyzing ? 'animate-spin' : ''}`} />
-            <span>{isAnalyzing ? 'Analyzing...' : 'Run AI Analysis'}</span>
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${analysisMutation.isPending ? 'animate-spin' : ''}`}
+            />
+            <span>{analysisMutation.isPending ? 'Analyzing...' : 'Run AI Analysis'}</span>
           </button>
 
           <button
@@ -420,7 +473,9 @@ export function CaseDossier({
 
             <div className="surface-inset rounded-xl p-3.5 space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-[#64748B]">Respondent Advocate</span>
+                <span className="text-[11px] font-semibold text-[#64748B]">
+                  Respondent Advocate
+                </span>
                 {linkedAdvocate && (
                   <button
                     type="button"
@@ -466,7 +521,7 @@ export function CaseDossier({
             </p>
           </div>
 
-          {/* Uploaded Supporting Copies & OCR Text */}
+          {/* Uploaded Supporting Copies & Signed Download URLs */}
           <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">
             <div className="text-xs font-semibold text-[#0B1F3A]">
               Uploaded Evidence &amp; Extracted Text
@@ -487,7 +542,20 @@ export function CaseDossier({
                         {ev.fileSizeKb} KB
                       </span>
                     </div>
-                    <div className="text-[11px] font-mono text-[#475569] truncate">{ev.fileName}</div>
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                      <span className="text-[#475569] truncate">{ev.fileName}</span>
+                      {ev.signedUrl && (
+                        <a
+                          href={ev.signedUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-[#0F766E] font-semibold hover:underline shrink-0"
+                        >
+                          <span>Open File</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
                     <div className="bg-white border border-[#E2E8F0] rounded-lg p-2 text-[11px] font-mono text-[#334155] leading-relaxed">
                       {ocrDisplay}
                     </div>
@@ -527,7 +595,6 @@ export function CaseDossier({
             </div>
           </div>
 
-          {/* AI Classification Strip */}
           <div className="grid grid-cols-3 gap-2 text-xs">
             <div className="surface-inset rounded-xl p-2.5">
               <div className="text-[10px] text-[#64748B]">Severity</div>
@@ -547,7 +614,6 @@ export function CaseDossier({
             </div>
           </div>
 
-          {/* AI Summary */}
           <div className="space-y-1.5">
             <div className="text-xs font-semibold text-[#0B1F3A]">AI Case Summary</div>
             <p className="text-xs sm:text-sm leading-relaxed text-[#0B1F3A] surface-inset rounded-xl p-3.5">
@@ -557,14 +623,15 @@ export function CaseDossier({
             </p>
           </div>
 
-          {/* Key Issues & Missing Evidence */}
           <div className="grid grid-cols-1 gap-3 text-xs pt-2 border-t border-[#E2E8F0]">
             <div className="space-y-1.5">
               <div className="font-semibold text-[#0B1F3A]">Key Issues Identified</div>
               <ul className="space-y-1 text-[#334155]">
                 {keyIssues.map((issue) => (
                   <li key={issue} className="flex items-start gap-2">
-                    <span className="text-[#C9A227] font-bold" aria-hidden="true">·</span>
+                    <span className="text-[#C9A227] font-bold" aria-hidden="true">
+                      ·
+                    </span>
                     <span>{issue}</span>
                   </li>
                 ))}
@@ -590,7 +657,6 @@ export function CaseDossier({
             </div>
           </div>
 
-          {/* AI Recommendations: Suggested Next Steps */}
           <div className="pt-3 border-t border-[#E2E8F0] space-y-2 text-xs">
             <div className="font-semibold text-[#0B1F3A]">AI Recommended Next Steps</div>
             <ul className="space-y-1.5">
@@ -606,7 +672,6 @@ export function CaseDossier({
             </ul>
           </div>
 
-          {/* Similar Previous Cases */}
           <div className="pt-3 border-t border-[#E2E8F0] space-y-2 text-xs">
             <div className="font-semibold text-[#0B1F3A]">Similar Previous Cases</div>
             <div className="space-y-2">
@@ -631,7 +696,6 @@ export function CaseDossier({
             </div>
           </div>
 
-          {/* SOPPEC & Cap 16 Citations */}
           <div className="pt-3 border-t border-[#E2E8F0] space-y-2 text-xs">
             <div className="font-semibold text-[#0B1F3A] flex items-center gap-1.5">
               <BookOpen className="w-3.5 h-3.5 text-[#0F766E]" />
@@ -685,16 +749,65 @@ export function CaseDossier({
           </div>
         </div>
 
-        {/* RIGHT PANEL: Investigator Actions, Notes, Hearing & Audit */}
+        {/* RIGHT PANEL: Officer Decisions, Gemini Document Drafting, Notes & Audit */}
         <div className="lg:col-span-4 space-y-5">
-          {/* Primary Case Actions */}
+          {/* Primary Officer Decision Actions */}
           <div className="surface-card rounded-2xl p-5 space-y-4">
             <h2 className="font-display text-base font-bold text-[#0B1F3A] border-b border-[#E2E8F0] pb-3">
-              Investigator &amp; Counsel Actions
+              Officer &amp; Investigator Decisions
             </h2>
 
+            {/* Explicit Required Decision Buttons */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <button
+                type="button"
+                disabled={decisionMutation.isPending}
+                onClick={() => handleQuickAction('Approve')}
+                className="py-2 px-2.5 font-semibold text-white bg-[#0F766E] hover:bg-[#0D625B] rounded-xl flex items-center justify-center gap-1 min-h-[38px]"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span>Approve</span>
+              </button>
+              <button
+                type="button"
+                disabled={decisionMutation.isPending}
+                onClick={() => handleQuickAction('Reject')}
+                className="py-2 px-2.5 font-semibold text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] hover:bg-[#FEE2E2] rounded-xl flex items-center justify-center gap-1 min-h-[38px]"
+              >
+                <XCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>Reject</span>
+              </button>
+              <button
+                type="button"
+                disabled={decisionMutation.isPending}
+                onClick={() => handleQuickAction('Request evidence')}
+                className="py-2 px-2.5 font-semibold text-[#0B1F3A] bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] rounded-xl flex items-center justify-center gap-1 min-h-[38px]"
+              >
+                <Send className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+                <span className="truncate">Request Evidence</span>
+              </button>
+              <button
+                type="button"
+                disabled={decisionMutation.isPending}
+                onClick={() => handleQuickAction('Escalate')}
+                className="py-2 px-2.5 font-semibold text-white bg-[#B91C1C] hover:bg-[#991B1B] rounded-xl flex items-center justify-center gap-1 min-h-[38px]"
+              >
+                <Gavel className="w-3.5 h-3.5 shrink-0" />
+                <span>Escalate</span>
+              </button>
+              <button
+                type="button"
+                disabled={decisionMutation.isPending}
+                onClick={() => handleQuickAction('Close case')}
+                className="py-2 px-2.5 font-semibold text-white bg-[#0B1F3A] hover:bg-[#132E54] rounded-xl flex items-center justify-center gap-1 min-h-[38px] col-span-2 sm:col-span-2"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#C9A227] shrink-0" />
+                <span>Close Case as Resolved</span>
+              </button>
+            </div>
+
             {/* Update Status */}
-            <div className="space-y-2 text-xs">
+            <div className="space-y-2 text-xs pt-2 border-t border-[#E2E8F0]">
               <label className="block font-semibold text-[#0B1F3A]">Update Case Status</label>
               <div className="flex items-center gap-2">
                 <select
@@ -710,31 +823,13 @@ export function CaseDossier({
                 </select>
                 <button
                   type="button"
+                  disabled={decisionMutation.isPending}
                   onClick={handleUpdateStatusAction}
                   className="px-3.5 py-2 font-semibold text-white bg-[#0B1F3A] hover:bg-[#132E54] rounded-lg whitespace-nowrap shrink-0"
                 >
-                  Update Status
+                  Update
                 </button>
               </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={handleConfirmTrack}
-                className="py-2.5 px-3 text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#0D625B] rounded-xl flex items-center justify-center gap-1.5 min-h-[40px]"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">Confirm Track</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleRequestEvidence}
-                className="py-2.5 px-3 text-xs font-semibold text-[#0B1F3A] bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] rounded-xl flex items-center justify-center gap-1.5 min-h-[40px]"
-              >
-                <Send className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
-                <span className="truncate">Request Evidence</span>
-              </button>
             </div>
 
             {/* Assign Hearing Date */}
@@ -752,6 +847,7 @@ export function CaseDossier({
                 />
                 <button
                   type="button"
+                  disabled={decisionMutation.isPending}
                   onClick={handleAssignHearing}
                   className="px-3 py-2 font-semibold text-[#0B1F3A] bg-[#C9A227] hover:bg-[#B48E1E] rounded-lg whitespace-nowrap shrink-0"
                 >
@@ -760,10 +856,10 @@ export function CaseDossier({
               </div>
             </div>
 
-            {/* Section 53 Notice Deadline & Affidavit */}
-            <div className="surface-inset rounded-xl p-3.5 space-y-2 text-xs">
+            {/* Gemini AI Document Drafting: Section 53 Notice & Affidavit */}
+            <div className="surface-inset rounded-xl p-3.5 space-y-2.5 text-xs">
               <label className="block font-semibold text-[#0B1F3A]">
-                Section 53 Notice to Advocate Deadline
+                Gemini AI Document Drafting · Section 53 Notice
               </label>
               <div className="flex items-center gap-2">
                 <input
@@ -774,31 +870,33 @@ export function CaseDossier({
                 />
                 <button
                   type="button"
+                  disabled={isDraftingDoc}
                   onClick={handleIssueNotice}
-                  className="px-3 py-2 font-semibold text-white bg-[#0B1F3A] hover:bg-[#132E54] rounded-lg whitespace-nowrap shrink-0"
+                  className="px-3 py-2 font-semibold text-white bg-[#0B1F3A] hover:bg-[#132E54] rounded-lg whitespace-nowrap shrink-0 disabled:opacity-60"
                 >
-                  Draft Notice
+                  {isDraftingDoc ? 'Drafting...' : 'Draft Notice'}
                 </button>
               </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={handleDraftAffidavit}
-                className="py-2.5 px-3 text-xs font-semibold text-[#991B1B] bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] rounded-xl flex items-center justify-center gap-1.5 min-h-[40px]"
-              >
-                <Gavel className="w-3.5 h-3.5" />
-                <span>Draft Affidavit</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowOverrideBox(!showOverrideBox)}
-                className="py-2.5 px-3 text-xs font-semibold text-[#92400E] bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#FDE68A] rounded-xl flex items-center justify-center gap-1.5 min-h-[40px]"
-              >
-                <AlertTriangle className="w-3.5 h-3.5" />
-                <span>Override Track</span>
-              </button>
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={isDraftingDoc}
+                  onClick={handleDraftAffidavit}
+                  className="py-2 px-3 text-xs font-semibold text-[#991B1B] bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] rounded-xl flex items-center justify-center gap-1.5 min-h-[38px] disabled:opacity-60"
+                >
+                  <Gavel className="w-3.5 h-3.5" />
+                  <span>{isDraftingDoc ? 'Drafting...' : 'Draft Affidavit'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowOverrideBox(!showOverrideBox)}
+                  className="py-2 px-3 text-xs font-semibold text-[#92400E] bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#FDE68A] rounded-xl flex items-center justify-center gap-1.5 min-h-[38px]"
+                >
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  <span>Override Track</span>
+                </button>
+              </div>
             </div>
 
             {showOverrideBox && (
@@ -821,6 +919,7 @@ export function CaseDossier({
                 />
                 <button
                   type="button"
+                  disabled={decisionMutation.isPending}
                   onClick={handleOverrideSubmit}
                   className="w-full py-2 font-semibold text-white bg-[#92400E] rounded-lg"
                 >
@@ -846,10 +945,10 @@ export function CaseDossier({
               />
               <button
                 type="submit"
-                disabled={isSavingNote || !noteInput.trim()}
+                disabled={noteMutation.isPending || !noteInput.trim()}
                 className="w-full py-2.5 font-semibold text-white bg-[#0F766E] hover:bg-[#0D625B] rounded-xl disabled:opacity-50"
               >
-                {isSavingNote ? 'Saving Note...' : 'Add Investigation Note'}
+                {noteMutation.isPending ? 'Saving Note...' : 'Add Investigation Note'}
               </button>
             </form>
 
@@ -895,6 +994,7 @@ export function CaseDossier({
             </select>
             <button
               type="button"
+              disabled={decisionMutation.isPending}
               onClick={handleSaveAdtCause}
               className="w-full py-2.5 font-semibold text-white bg-[#0B1F3A] hover:bg-[#132E54] rounded-xl"
             >
@@ -930,11 +1030,11 @@ export function CaseDossier({
         </div>
       </div>
 
-      {/* Generated Statutory Document Modal (Notice / Affidavit) */}
+      {/* Generated Gemini Statutory Document Modal (Notice / Affidavit) */}
       {docModal && (
         <div className="fixed inset-0 z-50 bg-[#0B1F3A]/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-[#E2E8F0] rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
+            <div className="no-print flex items-center justify-between border-b border-[#E2E8F0] pb-3">
               <h3 className="font-display text-lg font-bold text-[#0B1F3A]">{docModal.title}</h3>
               <button
                 type="button"
@@ -947,14 +1047,8 @@ export function CaseDossier({
             <pre className="surface-inset rounded-xl p-5 text-xs font-mono text-[#0B1F3A] whitespace-pre-wrap leading-relaxed">
               {docModal.body}
             </pre>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="px-4 py-2.5 text-xs font-semibold text-white bg-[#0F766E] hover:bg-[#0D625B] rounded-xl"
-              >
-                Print / Export Official Draft
-              </button>
+            <div className="flex justify-end">
+              <PrintDraftButton title={docModal.title} body={docModal.body} />
             </div>
           </div>
         </div>

@@ -1,32 +1,36 @@
 import { useState } from 'react';
 import {
   AlertOctagon,
+  AlertTriangle,
   Award,
   CheckCircle2,
   Clock,
   Search,
   ShieldAlert,
 } from 'lucide-react';
-import { SOPPEC_TAXONOMY } from '../../data/mockData';
 import { getAdvocateIntegrityScore } from '../../lib/caseHelpers';
-import { Advocate, CaseRecord, Language } from '../../types/acc';
+import { useAdvocatesQuery } from '../../services/advocates.service';
+import { useAnalyticsQuery } from '../../services/analytics.service';
+import { useCasesQuery } from '../../services/cases.service';
+import { CaseRecord, Language } from '../../types/acc';
 
 interface AnalyticsHubProps {
   lang: Language;
-  cases: CaseRecord[];
-  advocates: Advocate[];
   onOpenDossier: (caseId: string) => void;
   onViewAdvocateProfile?: (advocateId: string) => void;
 }
 
 export function AnalyticsHub({
   lang,
-  cases,
-  advocates,
   onOpenDossier,
   onViewAdvocateProfile,
 }: AnalyticsHubProps) {
   const [vetQuery, setVetQuery] = useState('');
+
+  const { data: analytics, isLoading, error } = useAnalyticsQuery(true);
+  const { data: advocates = [] } = useAdvocatesQuery();
+  const { data: casesRaw = [] } = useCasesQuery(true);
+  const cases = casesRaw as CaseRecord[];
 
   const vettedAdvocates = advocates.filter((a) => {
     const q = vetQuery.trim().toLowerCase();
@@ -39,38 +43,29 @@ export function AnalyticsHub({
     );
   });
 
-  const repeatOffenders = advocates.filter(
-    (a) => a.activeComplaints >= 2 || a.pcStatus === 'struck_off' || a.pcStatus === 'unregistered_suspect'
-  );
+  if (isLoading && !analytics) {
+    return (
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="surface-card rounded-2xl p-10 text-center text-sm text-[#64748B]">
+          Loading statutory reports &amp; good standing analytics...
+        </div>
+      </div>
+    );
+  }
 
-  const soppecCounts = SOPPEC_TAXONOMY.map((s) => ({
-    code: s.code,
-    title: lang === 'en' ? s.titleEn : s.titleSw,
-    count: cases.filter((c) => c.aiAssessment.soppecCodes.includes(s.code)).length,
-  }))
-    .filter((item) => item.count > 0)
-    .sort((a, b) => b.count - a.count);
+  if (error || !analytics) {
+    return (
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] rounded-2xl p-6 text-sm flex items-center gap-2">
+          <AlertTriangle className="w-5 h-5 shrink-0" />
+          <span>{error instanceof Error ? error.message : 'Unable to load analytics.'}</span>
+        </div>
+      </div>
+    );
+  }
 
-  const maxSoppecCount = Math.max(1, ...soppecCounts.map((x) => x.count));
-
-  const ihadrCount = cases.filter(
-    (c) =>
-      c.status === 'IHADR_MEDIATION' ||
-      c.status === 'RESOLVED' ||
-      c.aiRecommendedTrack === 'ADR_RECONCILIATION'
-  ).length;
-  const adrRate = cases.length > 0 ? Math.round((ihadrCount / cases.length) * 100) : 0;
-
-  const overdueDeadlines = cases.filter(
-    (c) =>
-      c.status === 'AWAITING_ADVOCATE_RESPONSE' &&
-      c.advocateResponseDueAt &&
-      new Date(c.advocateResponseDueAt) < new Date('2026-12-08T00:00:00Z')
-  ).length;
-
-  const adtActiveCount = cases.filter(
-    (c) => c.status === 'PROSECUTION_ADT' || c.status === 'ADT_HEARING_AND_COMPLIANCE'
-  ).length;
+  const { kpis, bySoppec, repeatOffenders } = analytics;
+  const maxSoppecCount = Math.max(1, ...bySoppec.map((x) => x.count));
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -91,7 +86,7 @@ export function AnalyticsHub({
         <div className="surface-card rounded-2xl p-5 space-y-1">
           <div className="text-xs font-medium text-[#64748B]">Active Registry Files</div>
           <div className="font-mono text-3xl font-bold text-[#0B1F3A] tabular-nums">
-            {cases.length}
+            {kpis.totalComplaints}
           </div>
           <div className="text-xs text-[#0F766E]">
             Across {new Set(cases.map((c) => c.county)).size} Kenyan Counties
@@ -101,7 +96,7 @@ export function AnalyticsHub({
         <div className="surface-card rounded-2xl p-5 space-y-1">
           <div className="text-xs font-medium text-[#64748B]">Active ADT Prosecutions</div>
           <div className="font-mono text-3xl font-bold text-[#0B1F3A] tabular-nums">
-            {adtActiveCount}
+            {kpis.activeAdtProsecutions}
           </div>
           <div className="text-xs text-[#475569]">Affidavits &amp; Sentence Compliance</div>
         </div>
@@ -109,7 +104,7 @@ export function AnalyticsHub({
         <div className="surface-card rounded-2xl p-5 space-y-1">
           <div className="text-xs font-medium text-[#64748B]">IHADR Mediation Routing</div>
           <div className="font-mono text-3xl font-bold text-[#0F766E] tabular-nums">
-            {adrRate}%
+            {kpis.ihadrRoutingRate}%
           </div>
           <div className="text-xs text-[#475569]">Amicable resolution division</div>
         </div>
@@ -117,7 +112,7 @@ export function AnalyticsHub({
         <div className="surface-card rounded-2xl p-5 space-y-1">
           <div className="text-xs font-medium text-[#64748B]">Overdue Counsel Responses</div>
           <div className="font-mono text-3xl font-bold text-[#B91C1C] tabular-nums">
-            {overdueDeadlines}
+            {kpis.overdueDeadlines}
           </div>
           <div className="text-xs text-[#92400E]">Past Counsel-set explanation deadline</div>
         </div>
@@ -180,7 +175,7 @@ export function AnalyticsHub({
                     <div className="font-semibold text-[#0B1F3A]">
                       {adv.fullName}{' '}
                       <span className="font-mono font-normal text-[#64748B]">
-                        ({adv.lskPNumber || 'NO LSK'}) · Integrity {score}/100
+                        ({adv.lskPNumber || 'NO LSK'}) · Trust {score}%
                       </span>
                     </div>
                     <div className="text-[#475569]">
@@ -207,7 +202,7 @@ export function AnalyticsHub({
             Top SOPPEC Classifications
           </h2>
           <div className="space-y-3.5">
-            {soppecCounts.map((item) => {
+            {bySoppec.map((item) => {
               const pct = Math.round((item.count / maxSoppecCount) * 100);
               return (
                 <div key={item.code} className="space-y-1 text-xs">
@@ -248,7 +243,7 @@ export function AnalyticsHub({
                 <th className="py-3 px-4">Advocate / Subject</th>
                 <th className="py-3 px-4">LSK Roll &amp; Status</th>
                 <th className="py-3 px-4">Active Files</th>
-                <th className="py-3 px-4">Integrity Score</th>
+                <th className="py-3 px-4">Trust Score</th>
                 <th className="py-3 px-4">Vetting Note</th>
                 <th className="py-3 px-4 text-right">Linked Case</th>
               </tr>
@@ -281,7 +276,7 @@ export function AnalyticsHub({
                       {adv.activeComplaints}
                     </td>
                     <td className="py-3 px-4 font-mono font-semibold text-[#B91C1C] tabular-nums">
-                      {score}/100
+                      {score}%
                     </td>
                     <td className="py-3 px-4 text-[#475569] max-w-md">{adv.goodStandingNote}</td>
                     <td className="py-3 px-4 text-right">

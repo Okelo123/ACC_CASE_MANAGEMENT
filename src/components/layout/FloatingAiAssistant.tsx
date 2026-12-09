@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { AlertTriangle, Bot, Send, Sparkles, X } from 'lucide-react';
-import { CaseRecord } from '../../types/acc';
+import { isStaffRole } from '../../lib/caseHelpers';
+import { casesService, useCasesQuery } from '../../services/cases.service';
+import { CaseRecord, CitizenCaseView, UserProfile, UserRole } from '../../types/acc';
 
 interface FloatingAiAssistantProps {
+  currentUser: UserProfile | null;
   isOpen: boolean;
   onToggle: () => void;
-  cases: CaseRecord[];
   activeCaseId: string;
 }
 
@@ -16,33 +18,62 @@ interface ChatMessage {
   caseRef?: string;
 }
 
-const QUICK_PROMPTS = [
-  'Summarize this case',
-  'Find similar complaints',
-  'Recommend next action',
-  'Explain case history',
-];
+function getPromptsForRole(role: UserRole | undefined): string[] {
+  if (!role || role === 'citizen') {
+    return [
+      'How do I file a complaint against an advocate?',
+      'Which complaints does ACC NOT handle?',
+      'Explain my current complaint status',
+      'What documents do I need to attach?',
+    ];
+  }
+  if (role === 'advocate') {
+    return [
+      'How is advocate verification approved?',
+      'What documents are required for Section 53 response?',
+      'Explain IHADR mediation vs ADT prosecution',
+    ];
+  }
+  return [
+    'Summarize this case',
+    'Find similar complaints',
+    'Recommend next action',
+    'Explain case history & SOPPEC charges',
+  ];
+}
 
 export function FloatingAiAssistant({
+  currentUser,
   isOpen,
   onToggle,
-  cases,
   activeCaseId,
 }: FloatingAiAssistantProps) {
-  const [selectedCaseId, setSelectedCaseId] = useState<string>(activeCaseId || cases[0]?.id || '');
+  const isStaff = isStaffRole(currentUser?.role);
+  const { data: cases = [] } = useCasesQuery(Boolean(currentUser && isOpen));
+
+  const [selectedCaseId, setSelectedCaseId] = useState<string>(activeCaseId || '');
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
       role: 'assistant',
-      text: 'I am the ACC Statutory Legal Assistant. Select a case file and choose a quick action or ask any question regarding Cap 16 procedures, SOPPEC charges, or case history.',
+      text: 'I am the ACC Statutory Legal Assistant. Select a quick prompt or ask any question regarding Cap 16 procedures, SOPPEC charges, LSK verification, or case status.',
     },
   ]);
 
-  const effectiveCaseId =
-    cases.some((c) => c.id === selectedCaseId) ? selectedCaseId : activeCaseId || cases[0]?.id || '';
+  const effectiveCaseId = cases.some((c) => c.id === selectedCaseId)
+    ? selectedCaseId
+    : cases.some((c) => c.id === activeCaseId)
+    ? activeCaseId
+    : cases[0]?.id || '';
+
   const activeCase = cases.find((c) => c.id === effectiveCaseId) ?? cases[0];
+  const quickPrompts = getPromptsForRole(currentUser?.role);
+
+  const getRespondentLabel = (c: CaseRecord | CitizenCaseView): string => {
+    return 'respondentNameRaw' in c ? c.respondentNameRaw : c.respondentName;
+  };
 
   const sendQuery = async (promptText: string) => {
     const q = promptText.trim();
@@ -59,42 +90,29 @@ export function FloatingAiAssistant({
     setIsLoading(true);
 
     try {
-      const res = await fetch('/api/ai/assistant', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question: q,
-          caseId: activeCase?.id,
-        }),
+      const data = await casesService.askAiAssistant({
+        question: q,
+        caseId: activeCase?.id || (activeCaseId || undefined),
       });
-      const data = (await res.json()) as { answer?: string; error?: string };
-      if (!res.ok || !data.answer) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `e-${Date.now()}`,
-            role: 'error',
-            text: data.error || 'Unable to generate AI assistant response.',
-          },
-        ]);
-        return;
-      }
       setMessages((prev) => [
         ...prev,
         {
           id: `a-${Date.now()}`,
           role: 'assistant',
-          text: data.answer!,
+          text: data.answer,
           caseRef: activeCase?.fileRefNo,
         },
       ]);
-    } catch {
+    } catch (err) {
       setMessages((prev) => [
         ...prev,
         {
           id: `e-${Date.now()}`,
           role: 'error',
-          text: 'Network error reaching /api/ai/assistant.',
+          text:
+            err instanceof Error
+              ? err.message
+              : 'Unable to reach /api/ai/assistant.',
         },
       ]);
     } finally {
@@ -124,7 +142,7 @@ export function FloatingAiAssistant({
               <div className="min-w-0">
                 <div className="font-display text-sm font-bold truncate">ACC AI Legal Assistant</div>
                 <div className="text-[11px] text-[#CBD5E1] truncate">
-                  Advisory Statutory &amp; Case Co-Pilot
+                  {isStaff ? 'Commission Legal Co-Pilot' : 'Citizen & Advocate Statutory Guide'}
                 </div>
               </div>
             </div>
@@ -138,25 +156,27 @@ export function FloatingAiAssistant({
             </button>
           </div>
 
-          {/* Case Context Selector */}
-          <div className="px-4 py-2.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center gap-2 text-xs">
-            <span className="text-[#64748B] font-medium shrink-0">Case File:</span>
-            <select
-              value={effectiveCaseId}
-              onChange={(e) => setSelectedCaseId(e.target.value)}
-              className="flex-1 min-w-0 px-2 py-1 bg-white border border-[#CBD5E1] rounded-lg font-mono text-xs text-[#0B1F3A] truncate"
-            >
-              {cases.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.fileRefNo} · {c.respondentNameRaw}
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* Scoped Case Context Selector */}
+          {cases.length > 0 && (
+            <div className="px-4 py-2.5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center gap-2 text-xs">
+              <span className="text-[#64748B] font-medium shrink-0">Case File:</span>
+              <select
+                value={effectiveCaseId}
+                onChange={(e) => setSelectedCaseId(e.target.value)}
+                className="flex-1 min-w-0 px-2 py-1 bg-white border border-[#CBD5E1] rounded-lg font-mono text-xs text-[#0B1F3A] truncate"
+              >
+                {cases.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.fileRefNo} · {getRespondentLabel(c)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
-          {/* Quick Actions */}
+          {/* Role-Aware Quick Actions */}
           <div className="px-4 py-2.5 border-b border-[#E2E8F0] bg-white flex flex-wrap gap-1.5">
-            {QUICK_PROMPTS.map((q) => (
+            {quickPrompts.map((q) => (
               <button
                 key={q}
                 type="button"
@@ -216,7 +236,7 @@ export function FloatingAiAssistant({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about this case or Cap 16..."
+              placeholder="Ask about Cap 16, tracking, or case history..."
               className="flex-1 px-3 py-2 text-xs surface-inset rounded-xl text-[#0B1F3A] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/30"
             />
             <button

@@ -1,4 +1,6 @@
 {
+  "users": [],
+  "sessions": [],
   "advocates": [
     {
       "id": "adv-001",
@@ -13,7 +15,26 @@
       "resolvedComplaints": 1,
       "adtPendingCount": 1,
       "goodStandingEligible": "hold_inquiry",
-      "goodStandingNote": "3 active fiduciary/delay inquiries pending response before ACC."
+      "goodStandingNote": "3 active fiduciary/delay inquiries pending response before ACC.",
+      "practiceArea": "General Legal Practice",
+      "integrityScore": 64,
+      "trustIndicator": {
+        "verifiedAdvocate": true,
+        "trustScore": 64,
+        "licenseVerified": true,
+        "activeCertificate": true,
+        "yearsOfPractice": 12,
+        "complaintHistorySummary": "3 active · 1 resolved",
+        "disciplinaryOutcomesSummary": "1 active ADT matter(s)",
+        "complianceBehaviourSummary": "3 active fiduciary/delay inquiries pending response before ACC.",
+        "reasons": [
+          "License verified",
+          "Active certificate",
+          "12 years post-admission practice",
+          "Professional history reviewed"
+        ]
+      },
+      "disciplinaryActions": []
     },
     {
       "id": "adv-002",
@@ -28,7 +49,26 @@
       "resolvedComplaints": 2,
       "adtPendingCount": 0,
       "goodStandingEligible": "eligible",
-      "goodStandingNote": "Single minor service communication matter in IHADR mediation; no disciplinary orders."
+      "goodStandingNote": "Single minor service communication matter in IHADR mediation; no disciplinary orders.",
+      "practiceArea": "General Legal Practice",
+      "integrityScore": 89,
+      "trustIndicator": {
+        "verifiedAdvocate": true,
+        "trustScore": 89,
+        "licenseVerified": true,
+        "activeCertificate": true,
+        "yearsOfPractice": 8,
+        "complaintHistorySummary": "1 active · 2 resolved",
+        "disciplinaryOutcomesSummary": "No adverse ADT orders",
+        "complianceBehaviourSummary": "Single minor service communication matter in IHADR mediation; no disciplinary orders.",
+        "reasons": [
+          "License verified",
+          "Active certificate",
+          "8 years post-admission practice",
+          "Professional history reviewed"
+        ]
+      },
+      "disciplinaryActions": []
     },
     {
       "id": "adv-003",
@@ -43,7 +83,26 @@
       "resolvedComplaints": 3,
       "adtPendingCount": 2,
       "goodStandingEligible": "ineligible",
-      "goodStandingNote": "Struck off the Roll of Advocates pursuant to ADT Cause No. 41 of 2024."
+      "goodStandingNote": "Struck off the Roll of Advocates pursuant to ADT Cause No. 41 of 2024.",
+      "practiceArea": "General Legal Practice",
+      "integrityScore": 8,
+      "trustIndicator": {
+        "verifiedAdvocate": false,
+        "trustScore": 8,
+        "licenseVerified": true,
+        "activeCertificate": false,
+        "yearsOfPractice": 18,
+        "complaintHistorySummary": "4 active · 3 resolved",
+        "disciplinaryOutcomesSummary": "2 active ADT matter(s)",
+        "complianceBehaviourSummary": "Struck off the Roll of Advocates pursuant to ADT Cause No. 41 of 2024.",
+        "reasons": [
+          "License verified",
+          "Struck off the Roll of Advocates",
+          "18 years post-admission practice",
+          "Professional history reviewed"
+        ]
+      },
+      "disciplinaryActions": []
     },
     {
       "id": "adv-004",
@@ -58,7 +117,24 @@
       "resolvedComplaints": 0,
       "adtPendingCount": 0,
       "goodStandingEligible": "ineligible",
-      "goodStandingNote": "No LSK Admission Record found. Flagged for LSK Compliance & DCI Anti-Masquerader Unit."
+      "goodStandingNote": "No LSK Admission Record found. Flagged for LSK Compliance & DCI Anti-Masquerader Unit.",
+      "practiceArea": "General Legal Practice",
+      "integrityScore": 8,
+      "trustIndicator": {
+        "verifiedAdvocate": false,
+        "trustScore": 8,
+        "licenseVerified": false,
+        "activeCertificate": false,
+        "yearsOfPractice": 0,
+        "complaintHistorySummary": "2 active · 0 resolved",
+        "disciplinaryOutcomesSummary": "No adverse ADT orders",
+        "complianceBehaviourSummary": "No LSK Admission Record found. Flagged for LSK Compliance & DCI Anti-Masquerader Unit.",
+        "reasons": [
+          "No valid LSK roll license found",
+          "Professional history reviewed"
+        ]
+      },
+      "disciplinaryActions": []
     },
     {
       "id": "adv-005",
@@ -73,7 +149,26 @@
       "resolvedComplaints": 1,
       "adtPendingCount": 0,
       "goodStandingEligible": "eligible",
-      "goodStandingNote": "Clear record. Valid 2026 Practicing Certificate verified."
+      "goodStandingNote": "Clear record. Valid 2026 Practicing Certificate verified.",
+      "practiceArea": "General Legal Practice",
+      "integrityScore": 99,
+      "trustIndicator": {
+        "verifiedAdvocate": true,
+        "trustScore": 99,
+        "licenseVerified": true,
+        "activeCertificate": true,
+        "yearsOfPractice": 14,
+        "complaintHistorySummary": "0 active · 1 resolved",
+        "disciplinaryOutcomesSummary": "No adverse ADT orders",
+        "complianceBehaviourSummary": "Clear record. Valid 2026 Practicing Certificate verified.",
+        "reasons": [
+          "License verified",
+          "Active certificate",
+          "14 years post-admission practice",
+          "Professional history reviewed"
+        ]
+      },
+      "disciplinaryActions": []
     },
     {
       "id": "adv-006",
@@ -88,7 +183,26 @@
       "resolvedComplaints": 1,
       "adtPendingCount": 0,
       "goodStandingEligible": "hold_inquiry",
-      "goodStandingNote": "No 2026 Practicing Certificate renewed; 2 active undertaking & delay complaints."
+      "goodStandingNote": "No 2026 Practicing Certificate renewed; 2 active undertaking & delay complaints.",
+      "practiceArea": "General Legal Practice",
+      "integrityScore": 56,
+      "trustIndicator": {
+        "verifiedAdvocate": false,
+        "trustScore": 56,
+        "licenseVerified": true,
+        "activeCertificate": false,
+        "yearsOfPractice": 16,
+        "complaintHistorySummary": "2 active · 1 resolved",
+        "disciplinaryOutcomesSummary": "No adverse ADT orders",
+        "complianceBehaviourSummary": "No 2026 Practicing Certificate renewed; 2 active undertaking & delay complaints.",
+        "reasons": [
+          "License verified",
+          "Current annual certificate not renewed",
+          "16 years post-admission practice",
+          "Professional history reviewed"
+        ]
+      },
+      "disciplinaryActions": []
     },
     {
       "id": "adv-007",
@@ -103,7 +217,26 @@
       "resolvedComplaints": 0,
       "adtPendingCount": 1,
       "goodStandingEligible": "ineligible",
-      "goodStandingNote": "Repeat-offender alert: 3 road-accident payout conversion files linked to firm."
+      "goodStandingNote": "Repeat-offender alert: 3 road-accident payout conversion files linked to firm.",
+      "practiceArea": "General Legal Practice",
+      "integrityScore": 61,
+      "trustIndicator": {
+        "verifiedAdvocate": true,
+        "trustScore": 61,
+        "licenseVerified": true,
+        "activeCertificate": true,
+        "yearsOfPractice": 10,
+        "complaintHistorySummary": "3 active · 0 resolved",
+        "disciplinaryOutcomesSummary": "1 active ADT matter(s)",
+        "complianceBehaviourSummary": "Repeat-offender alert: 3 road-accident payout conversion files linked to firm.",
+        "reasons": [
+          "License verified",
+          "Active certificate",
+          "10 years post-admission practice",
+          "Professional history reviewed"
+        ]
+      },
+      "disciplinaryActions": []
     },
     {
       "id": "adv-008",
@@ -118,7 +251,26 @@
       "resolvedComplaints": 2,
       "adtPendingCount": 0,
       "goodStandingEligible": "eligible",
-      "goodStandingNote": "All past matters resolved amicably via IHADR. Clear standing."
+      "goodStandingNote": "All past matters resolved amicably via IHADR. Clear standing.",
+      "practiceArea": "General Legal Practice",
+      "integrityScore": 96,
+      "trustIndicator": {
+        "verifiedAdvocate": true,
+        "trustScore": 96,
+        "licenseVerified": true,
+        "activeCertificate": true,
+        "yearsOfPractice": 6,
+        "complaintHistorySummary": "0 active · 2 resolved",
+        "disciplinaryOutcomesSummary": "No adverse ADT orders",
+        "complianceBehaviourSummary": "All past matters resolved amicably via IHADR. Clear standing.",
+        "reasons": [
+          "License verified",
+          "Active certificate",
+          "6 years post-admission practice",
+          "Professional history reviewed"
+        ]
+      },
+      "disciplinaryActions": []
     },
     {
       "id": "adv-009",
@@ -133,7 +285,26 @@
       "resolvedComplaints": 1,
       "adtPendingCount": 0,
       "goodStandingEligible": "eligible",
-      "goodStandingNote": "1 active fee-breakdown inquiry; eligible pending routine verification."
+      "goodStandingNote": "1 active fee-breakdown inquiry; eligible pending routine verification.",
+      "practiceArea": "General Legal Practice",
+      "integrityScore": 89,
+      "trustIndicator": {
+        "verifiedAdvocate": true,
+        "trustScore": 89,
+        "licenseVerified": true,
+        "activeCertificate": true,
+        "yearsOfPractice": 11,
+        "complaintHistorySummary": "1 active · 1 resolved",
+        "disciplinaryOutcomesSummary": "No adverse ADT orders",
+        "complianceBehaviourSummary": "1 active fee-breakdown inquiry; eligible pending routine verification.",
+        "reasons": [
+          "License verified",
+          "Active certificate",
+          "11 years post-admission practice",
+          "Professional history reviewed"
+        ]
+      },
+      "disciplinaryActions": []
     },
     {
       "id": "adv-010",
@@ -148,7 +319,26 @@
       "resolvedComplaints": 0,
       "adtPendingCount": 0,
       "goodStandingEligible": "eligible",
-      "goodStandingNote": "21 years clean practice. Eligible for immediate Certificate of Good Standing."
+      "goodStandingNote": "21 years clean practice. Eligible for immediate Certificate of Good Standing.",
+      "practiceArea": "General Legal Practice",
+      "integrityScore": 98,
+      "trustIndicator": {
+        "verifiedAdvocate": true,
+        "trustScore": 98,
+        "licenseVerified": true,
+        "activeCertificate": true,
+        "yearsOfPractice": 21,
+        "complaintHistorySummary": "0 active · 0 resolved",
+        "disciplinaryOutcomesSummary": "No adverse ADT orders",
+        "complianceBehaviourSummary": "21 years clean practice. Eligible for immediate Certificate of Good Standing.",
+        "reasons": [
+          "License verified",
+          "Active certificate",
+          "21 years post-admission practice",
+          "Professional history reviewed"
+        ]
+      },
+      "disciplinaryActions": []
     },
     {
       "id": "adv-011",
@@ -163,7 +353,26 @@
       "resolvedComplaints": 1,
       "adtPendingCount": 0,
       "goodStandingEligible": "hold_inquiry",
-      "goodStandingNote": "2026 PC inactive; active client file retention complaint."
+      "goodStandingNote": "2026 PC inactive; active client file retention complaint.",
+      "practiceArea": "General Legal Practice",
+      "integrityScore": 63,
+      "trustIndicator": {
+        "verifiedAdvocate": false,
+        "trustScore": 63,
+        "licenseVerified": true,
+        "activeCertificate": false,
+        "yearsOfPractice": 13,
+        "complaintHistorySummary": "1 active · 1 resolved",
+        "disciplinaryOutcomesSummary": "No adverse ADT orders",
+        "complianceBehaviourSummary": "2026 PC inactive; active client file retention complaint.",
+        "reasons": [
+          "License verified",
+          "Current annual certificate not renewed",
+          "13 years post-admission practice",
+          "Professional history reviewed"
+        ]
+      },
+      "disciplinaryActions": []
     },
     {
       "id": "adv-012",
@@ -178,9 +387,29 @@
       "resolvedComplaints": 0,
       "adtPendingCount": 0,
       "goodStandingEligible": "eligible",
-      "goodStandingNote": "Active 2026 PC verified; 1 fee-taxation redirect matter."
+      "goodStandingNote": "Active 2026 PC verified; 1 fee-taxation redirect matter.",
+      "practiceArea": "General Legal Practice",
+      "integrityScore": 84,
+      "trustIndicator": {
+        "verifiedAdvocate": true,
+        "trustScore": 84,
+        "licenseVerified": true,
+        "activeCertificate": true,
+        "yearsOfPractice": 7,
+        "complaintHistorySummary": "1 active · 0 resolved",
+        "disciplinaryOutcomesSummary": "No adverse ADT orders",
+        "complianceBehaviourSummary": "Active 2026 PC verified; 1 fee-taxation redirect matter.",
+        "reasons": [
+          "License verified",
+          "Active certificate",
+          "7 years post-admission practice",
+          "Professional history reviewed"
+        ]
+      },
+      "disciplinaryActions": []
     }
   ],
+  "advocateApplications": [],
   "cases": [
     {
       "id": "case-001",
@@ -1169,5 +1398,6 @@
       ]
     }
   ],
-  "updatedAt": "2026-12-08T20:54:59.230Z"
+  "notifications": [],
+  "updatedAt": "2026-12-09T10:50:05.387Z"
 }

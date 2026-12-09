@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertOctagon,
   AlertTriangle,
@@ -6,15 +6,18 @@ import {
   CheckCircle2,
   Scale,
   Search,
+  XCircle,
 } from 'lucide-react';
 import { getCaseClassificationCategory, getCasePriorityScore } from '../../lib/caseHelpers';
-import { Advocate, CaseRecord, CaseTrack, Language } from '../../types/acc';
+import { useAdvocatesQuery } from '../../services/advocates.service';
+import { useCasesQuery, useOfficerDecisionMutation } from '../../services/cases.service';
+import { CaseRecord, CaseTrack, Language, UserProfile } from '../../types/acc';
 
 interface TriageQueueProps {
   lang: Language;
-  cases: CaseRecord[];
-  advocates: Advocate[];
+  currentUser: UserProfile;
   intakeOnly?: boolean;
+  initialSearch?: string;
   onOpenDossier: (caseId: string) => void;
   onViewAdvocateProfile?: (advocateId: string) => void;
 }
@@ -23,16 +26,30 @@ type FilterTrack = 'ALL' | CaseTrack;
 
 export function TriageQueue({
   lang,
-  cases,
-  advocates,
   intakeOnly = false,
+  initialSearch = '',
   onOpenDossier,
   onViewAdvocateProfile,
 }: TriageQueueProps) {
   const [filterTrack, setFilterTrack] = useState<FilterTrack>('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
 
-  const baseCases = intakeOnly
+  useEffect(() => {
+    if (initialSearch) {
+      setSearchQuery(initialSearch);
+    }
+  }, [initialSearch]);
+
+  const { data: casesRaw = [], isLoading, error } = useCasesQuery(true, {
+    track: filterTrack === 'ALL' ? undefined : filterTrack,
+    search: searchQuery.trim() || undefined,
+  });
+  const { data: advocates = [] } = useAdvocatesQuery();
+  const decisionMutation = useOfficerDecisionMutation();
+
+  const cases = casesRaw as CaseRecord[];
+  const filteredCases = intakeOnly
     ? cases.filter(
         (c) =>
           c.status === 'RECEIVED' ||
@@ -41,20 +58,29 @@ export function TriageQueue({
       )
     : cases;
 
-  const filteredCases = baseCases.filter((c) => {
-    const matchesTrack =
-      filterTrack === 'ALL' ||
-      (c.officerAssignedTrack ?? c.aiRecommendedTrack) === filterTrack;
-    const q = searchQuery.trim().toLowerCase();
-    const matchesSearch =
-      !q ||
-      c.fileRefNo.toLowerCase().includes(q) ||
-      c.complainantName.toLowerCase().includes(q) ||
-      c.respondentNameRaw.toLowerCase().includes(q) ||
-      c.county.toLowerCase().includes(q) ||
-      c.aiAssessment.soppecCodes.some((s) => s.toLowerCase().includes(q));
-    return matchesTrack && matchesSearch;
-  });
+  const handleQuickDecision = async (
+    e: React.MouseEvent,
+    caseItem: CaseRecord,
+    decisionAction: 'Approve' | 'Reject'
+  ) => {
+    e.stopPropagation();
+    setFeedback(null);
+    try {
+      await decisionMutation.mutateAsync({
+        caseId: caseItem.id,
+        decisionAction,
+      });
+      setFeedback({
+        type: 'ok',
+        msg: `${decisionAction} decision recorded for ${caseItem.fileRefNo}.`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        msg: err instanceof Error ? err.message : 'Unable to apply officer decision.',
+      });
+    }
+  };
 
   const renderTrackLabel = (track: CaseTrack) => {
     switch (track) {
@@ -133,7 +159,7 @@ export function TriageQueue({
         <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#E2E8F0]">
           {(
             [
-              { id: 'ALL', label: `All Files (${baseCases.length})` },
+              { id: 'ALL', label: `All Files (${filteredCases.length})` },
               { id: 'INVESTIGATION_TO_ADT', label: 'ADT Prosecution' },
               { id: 'ADR_RECONCILIATION', label: 'IHADR Mediation' },
               { id: 'REJECT_OR_REDIRECT', label: 'Jurisdiction / Taxation' },
@@ -156,6 +182,29 @@ export function TriageQueue({
         </div>
       </div>
 
+      {feedback && (
+        <div
+          className={`px-4 py-3 rounded-xl text-xs font-semibold flex items-center gap-2 ${
+            feedback.type === 'err'
+              ? 'bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626]'
+              : 'bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E]'
+          }`}
+        >
+          {feedback.type === 'err' ? (
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+          )}
+          <span>{feedback.msg}</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] rounded-xl px-4 py-3 text-xs font-semibold">
+          {error instanceof Error ? error.message : 'Unable to load cases queue.'}
+        </div>
+      )}
+
       {/* High-Density Queue Table */}
       <div className="surface-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
@@ -168,11 +217,17 @@ export function TriageQueue({
                 <th className="py-3.5 px-4">AI Category &amp; SOPPEC</th>
                 <th className="py-3.5 px-4">Division Track</th>
                 <th className="py-3.5 px-4">Statutory Stage</th>
-                <th className="py-3.5 px-4 text-right">Dossier</th>
+                <th className="py-3.5 px-4 text-right">Officer Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0] text-xs">
-              {filteredCases.length === 0 ? (
+              {isLoading ? (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-[#64748B]">
+                    Loading cases from registry...
+                  </td>
+                </tr>
+              ) : filteredCases.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-10 text-center text-[#64748B]">
                     No cases match your current filter.
@@ -245,7 +300,9 @@ export function TriageQueue({
                         </div>
                       </td>
                       <td className="py-3.5 px-4 align-top">
-                        <div className="font-mono font-medium text-[#0B1F3A]">{c.status}</div>
+                        <div className="font-mono font-medium text-[#0B1F3A]">
+                          {c.status.replace(/_/g, ' ')}
+                        </div>
                         {c.advocateResponseDueAt && (
                           <div className="font-mono text-[#92400E] mt-0.5 tabular-nums">
                             Due: {c.advocateResponseDueAt.slice(0, 10)}
@@ -253,17 +310,39 @@ export function TriageQueue({
                         )}
                       </td>
                       <td className="py-3.5 px-4 align-top text-right">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onOpenDossier(c.id);
-                          }}
-                          className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:underline whitespace-nowrap"
-                        >
-                          <span>Review</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            disabled={decisionMutation.isPending}
+                            onClick={(e) => handleQuickDecision(e, c, 'Approve')}
+                            title="Approve & assign recommended track"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] hover:bg-[#CCFBF1] rounded-lg whitespace-nowrap"
+                          >
+                            <CheckCircle2 className="w-3 h-3" />
+                            <span>Approve</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={decisionMutation.isPending}
+                            onClick={(e) => handleQuickDecision(e, c, 'Reject')}
+                            title="Reject / Redirect complaint"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-[#991B1B] bg-[#FEF2F2] border border-[#FECACA] hover:bg-[#FEE2E2] rounded-lg whitespace-nowrap"
+                          >
+                            <XCircle className="w-3 h-3" />
+                            <span>Reject</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onOpenDossier(c.id);
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-[#0B1F3A] surface-inset hover:bg-white rounded-lg whitespace-nowrap"
+                          >
+                            <span>Review</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );

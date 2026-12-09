@@ -1,6 +1,6 @@
 import {
   Activity,
-  AlertOctagon,
+  AlertTriangle,
   ArrowRight,
   Bot,
   CheckCircle2,
@@ -14,109 +14,117 @@ import {
   getCaseClassificationCategory,
   getCasePriorityScore,
   getCaseSeverity,
+  getRoleLabel,
 } from '../../lib/caseHelpers';
-import { Advocate, CaseRecord, Language, ScreenRoute } from '../../types/acc';
+import { useAnalyticsQuery } from '../../services/analytics.service';
+import { useCasesQuery } from '../../services/cases.service';
+import { CaseRecord, Language, ScreenRoute, UserProfile } from '../../types/acc';
 
 interface OfficerDashboardProps {
   lang: Language;
-  cases: CaseRecord[];
-  advocates: Advocate[];
+  currentUser: UserProfile;
   onNavigate: (screen: ScreenRoute) => void;
   onOpenDossier: (caseId: string) => void;
 }
 
 export function OfficerDashboard({
-  cases,
-  advocates,
+  currentUser,
   onNavigate,
   onOpenDossier,
 }: OfficerDashboardProps) {
-  const totalComplaints = cases.length;
-  const pendingReview = cases.filter(
-    (c) =>
-      c.status === 'RECEIVED' ||
-      c.status === 'UNDER_REVIEW' ||
-      c.status === 'AWAITING_ADVOCATE_RESPONSE'
-  ).length;
-  const highRiskCases = cases.filter((c) => getCaseSeverity(c) === 'High');
-  const resolvedCases = cases.filter(
-    (c) => c.status === 'RESOLVED' || c.status === 'REJECTED_CLOSED'
-  ).length;
+  const { data: analytics, isLoading: analyticsLoading, error: analyticsError } =
+    useAnalyticsQuery(true);
+  const { data: casesRaw = [], isLoading: casesLoading } = useCasesQuery(true);
+  const cases = casesRaw as CaseRecord[];
 
-  const resolutionRate =
-    totalComplaints > 0 ? Math.round((resolvedCases / totalComplaints) * 100) : 0;
+  const isLoading = analyticsLoading || casesLoading;
 
-  // Complaints by Category
-  const categoryMap = new Map<string, number>();
-  cases.forEach((c) => {
-    const cat = getCaseClassificationCategory(c);
-    categoryMap.set(cat, (categoryMap.get(cat) ?? 0) + 1);
-  });
-  const categoryEntries = Array.from(categoryMap.entries())
-    .map(([label, count]) => ({ label, count }))
-    .sort((a, b) => b.count - a.count);
-  const maxCategoryCount = Math.max(1, ...categoryEntries.map((x) => x.count));
-
-  // Monthly Trends (derived across Jul-Dec 2026 incorporating live case dates)
-  const monthBuckets = [
-    { key: '2026-07', label: 'Jul', base: 14 },
-    { key: '2026-08', label: 'Aug', base: 18 },
-    { key: '2026-09', label: 'Sep', base: 16 },
-    { key: '2026-10', label: 'Oct', base: 21 },
-    { key: '2026-11', label: 'Nov', base: 19 },
-    { key: '2026-12', label: 'Dec', base: Math.max(12, cases.length * 2) },
-  ].map((m) => {
-    const liveInMonth = cases.filter((c) => c.createdAt.startsWith(m.key)).length;
-    return {
-      label: m.label,
-      value: m.key === '2026-12' ? m.base + liveInMonth : m.base + liveInMonth,
-    };
-  });
-  const maxMonthVal = Math.max(30, ...monthBuckets.map((m) => m.value));
-
-  // SVG Polyline coordinates (viewBox 0 0 360 120)
-  const points = monthBuckets
-    .map((m, idx) => {
-      const x = 24 + idx * ((360 - 48) / (monthBuckets.length - 1));
-      const y = 100 - (m.value / maxMonthVal) * 76;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
-
-  const areaPoints = `24,100 ${points} 336,100`;
-
-  // Recent Activity Timeline across all cases
-  const recentActivity = cases
-    .flatMap((c) =>
-      c.auditLogs.map((log) => ({
-        ...log,
-        caseId: c.id,
-        fileRefNo: c.fileRefNo,
-        respondentName: c.respondentNameRaw,
-      }))
-    )
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 7);
-
-  const highRiskPriorityQueue = [...highRiskCases]
+  const highRiskPriorityQueue = [...cases]
+    .filter((c) => getCaseSeverity(c) === 'High')
     .sort((a, b) => getCasePriorityScore(b) - getCasePriorityScore(a))
     .slice(0, 3);
 
-  const repeatWatchCount = advocates.filter((a) => a.activeComplaints >= 2).length;
+  const roleSubtitle =
+    currentUser.role === 'commissioner'
+      ? 'Commissioner Executive Oversight · National Legal Integrity Metrics'
+      : currentUser.role === 'investigator'
+      ? 'Investigator Command Overview · Cap 16 Review & Investigation'
+      : currentUser.role === 'mediator'
+      ? 'IHADR Mediation Division Overview · Amicable Settlement Routing'
+      : currentUser.role === 'adt_prosecutor'
+      ? 'ADT Prosecution Docket Overview · Affidavits & Tribunal Compliance'
+      : `${getRoleLabel(currentUser.role)} Command Overview`;
+
+  if (isLoading && !analytics) {
+    return (
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="surface-card rounded-2xl p-10 text-center text-sm text-[#64748B]">
+          Loading real-time Commission analytics and case metrics...
+        </div>
+      </div>
+    );
+  }
+
+  if (analyticsError || !analytics) {
+    return (
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] rounded-2xl p-6 text-sm flex items-center gap-2">
+          <AlertTriangle className="w-5 h-5 shrink-0" />
+          <span>
+            {analyticsError instanceof Error
+              ? analyticsError.message
+              : 'Unable to load Commission analytics from /api/analytics.'}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  const { kpis, byCategory, monthlyTrends, recentActivity, repeatOffenders } = analytics;
+  const maxCategoryCount = Math.max(1, ...byCategory.map((x) => x.count));
+
+  const trendItems =
+    monthlyTrends.length > 0
+      ? monthlyTrends
+      : [{ month: '2026-12', label: 'Dec 2026', count: kpis.totalComplaints, resolvedCount: kpis.resolvedCases }];
+
+  const maxMonthVal = Math.max(1, ...trendItems.map((m) => m.count));
+  const denom = Math.max(1, trendItems.length - 1);
+  const points = trendItems
+    .map((m, idx) => {
+      const x = trendItems.length === 1 ? 180 : 24 + idx * ((360 - 48) / denom);
+      const y = 100 - (m.count / maxMonthVal) * 76;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+  const areaPoints =
+    trendItems.length === 1
+      ? `24,100 ${points} 336,100`
+      : `24,100 ${points} 336,100`;
+
+  const peakMonth = trendItems.reduce(
+    (best, cur) => (cur.count > best.count ? cur : best),
+    trendItems[0]
+  );
+
+  const ihadrCount = cases.filter(
+    (c) => c.status === 'IHADR_MEDIATION' || c.status === 'RESOLVED'
+  ).length;
+  const adtCount = cases.filter(
+    (c) => c.status === 'PROSECUTION_ADT' || c.status === 'ADT_HEARING_AND_COMPLIANCE'
+  ).length;
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Header */}
       <div className="surface-card rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="text-xs font-semibold text-[#0F766E]">
-            Accountability &amp; Justice Rebooted · Commission Command Overview
-          </div>
+          <div className="text-xs font-semibold text-[#0F766E]">{roleSubtitle}</div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1F3A]">
-            ACC Officer &amp; Commissioner Dashboard
+            ACC Commission Operations Dashboard
           </h1>
           <p className="text-xs sm:text-sm text-[#475569]">
-            Real-time statutory intake oversight, AI risk triage, and disciplinary performance metrics.
+            Live statutory intake metrics, Gemini AI risk triage, and disciplinary tribunal performance for {currentUser.fullName}.
           </p>
         </div>
 
@@ -146,7 +154,7 @@ export function OfficerDashboard({
             <FileText className="w-4 h-4 text-[#0B1F3A]" />
           </div>
           <div className="font-mono text-3xl font-bold text-[#0B1F3A] tabular-nums">
-            {totalComplaints}
+            {kpis.totalComplaints}
           </div>
           <div className="text-xs text-[#475569]">
             Across {new Set(cases.map((c) => c.county)).size} Counties
@@ -159,10 +167,10 @@ export function OfficerDashboard({
             <Clock className="w-4 h-4 text-[#C9A227]" />
           </div>
           <div className="font-mono text-3xl font-bold text-[#0B1F3A] tabular-nums">
-            {pendingReview}
+            {kpis.pendingReview}
           </div>
           <div className="text-xs text-[#92400E]">
-            Awaiting Counsel review or advocate explanation
+            {kpis.overdueDeadlines} overdue · {kpis.pendingAdvocateApplications} advocate app(s)
           </div>
         </div>
 
@@ -172,10 +180,10 @@ export function OfficerDashboard({
             <ShieldAlert className="w-4 h-4 text-[#B91C1C]" />
           </div>
           <div className="font-mono text-3xl font-bold text-[#B91C1C] tabular-nums">
-            {highRiskCases.length}
+            {kpis.highRiskCases}
           </div>
           <div className="text-xs text-[#991B1B]">
-            {repeatWatchCount} advocates with repeat complaints
+            {repeatOffenders.length} practitioners on repeat watchlist
           </div>
         </div>
 
@@ -185,13 +193,35 @@ export function OfficerDashboard({
             <CheckCircle2 className="w-4 h-4 text-[#0F766E]" />
           </div>
           <div className="font-mono text-3xl font-bold text-[#0F766E] tabular-nums">
-            {resolvedCases}
+            {kpis.resolvedCases}
           </div>
           <div className="text-xs text-[#0F766E] font-medium tabular-nums">
-            {resolutionRate}% closure / IHADR settlement rate
+            {kpis.resolutionRate}% closure / IHADR settlement rate
           </div>
         </div>
       </div>
+
+      {currentUser.role === 'admin' && kpis.pendingAdvocateApplications > 0 && (
+        <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="text-xs font-bold text-[#92400E]">
+              System Admin Action Required · Advocate Verification Queue
+            </div>
+            <p className="text-xs text-[#78350F]">
+              {kpis.pendingAdvocateApplications} Advocate application(s) are in{' '}
+              <strong>Pending Verification</strong> with AI document analysis ready for your final approval.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('advocate_register')}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#0B1F3A] hover:bg-[#132E54] rounded-xl whitespace-nowrap shrink-0"
+          >
+            <span>Review Advocate Applications</span>
+            <ArrowRight className="w-4 h-4 text-[#C9A227]" />
+          </button>
+        </div>
+      )}
 
       {/* AI Integrity Monitor Section */}
       <section className="glass-navy text-white rounded-2xl p-6 space-y-4">
@@ -202,7 +232,7 @@ export function OfficerDashboard({
               <span>AI Integrity Monitor · Cap 16 Risk Engine</span>
             </div>
             <h2 className="font-display text-lg sm:text-xl font-bold text-white">
-              AI detected {highRiskCases.length} high-priority complaints requiring immediate Commission attention.
+              AI detected {kpis.highRiskCases} high-priority complaints requiring immediate Commission attention.
             </h2>
             <p className="text-xs text-[#CBD5E1]">
               Prioritized by client-fund exposure, struck-off or unlicensed practice indicators, and repeat-offender roll patterns.
@@ -252,17 +282,17 @@ export function OfficerDashboard({
               <span>Complaints by Category</span>
             </h2>
             <span className="text-xs font-mono text-[#64748B] tabular-nums">
-              {totalComplaints} files
+              {kpis.totalComplaints} files
             </span>
           </div>
 
           <div className="space-y-3.5">
-            {categoryEntries.map((item) => {
+            {byCategory.map((item) => {
               const pct = Math.round((item.count / maxCategoryCount) * 100);
               return (
-                <div key={item.label} className="space-y-1 text-xs">
+                <div key={item.category} className="space-y-1 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-[#0B1F3A] truncate">{item.label}</span>
+                    <span className="font-medium text-[#0B1F3A] truncate">{item.category}</span>
                     <span className="font-mono font-semibold text-[#0B1F3A] tabular-nums shrink-0">
                       {item.count}
                     </span>
@@ -279,14 +309,14 @@ export function OfficerDashboard({
           </div>
         </div>
 
-        {/* Monthly Trends */}
+        {/* Monthly Trends (Live Computed) */}
         <div className="lg:col-span-4 surface-card rounded-2xl p-6 flex flex-col justify-between space-y-4">
           <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-3">
             <h2 className="font-display text-base font-bold text-[#0B1F3A] flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-[#C9A227]" />
               <span>Monthly Intake Trends</span>
             </h2>
-            <span className="text-xs font-mono text-[#0F766E]">H2 2026</span>
+            <span className="text-xs font-mono text-[#0F766E]">{trendItems.length} mo(s)</span>
           </div>
 
           <div className="w-full">
@@ -300,21 +330,31 @@ export function OfficerDashboard({
               <line x1="24" y1="24" x2="336" y2="24" stroke="#E2E8F0" strokeDasharray="3 3" />
               <line x1="24" y1="62" x2="336" y2="62" stroke="#E2E8F0" strokeDasharray="3 3" />
               <line x1="24" y1="100" x2="336" y2="100" stroke="#CBD5E1" />
-              <polygon points={areaPoints} fill="url(#accTrendGrad)" />
-              <polyline
-                fill="none"
-                stroke="#0F766E"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={points}
-              />
-              {monthBuckets.map((m, idx) => {
-                const x = 24 + idx * ((360 - 48) / (monthBuckets.length - 1));
-                const y = 100 - (m.value / maxMonthVal) * 76;
+              {trendItems.length > 1 && <polygon points={areaPoints} fill="url(#accTrendGrad)" />}
+              {trendItems.length > 1 && (
+                <polyline
+                  fill="none"
+                  stroke="#0F766E"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  points={points}
+                />
+              )}
+              {trendItems.map((m, idx) => {
+                const x = trendItems.length === 1 ? 180 : 24 + idx * ((360 - 48) / denom);
+                const y = 100 - (m.count / maxMonthVal) * 76;
                 return (
-                  <g key={m.label}>
-                    <circle cx={x} cy={y} r="4" fill="#0B1F3A" stroke="#FFFFFF" strokeWidth="1.5" />
+                  <g key={m.month}>
+                    <circle cx={x} cy={y} r="4.5" fill="#0B1F3A" stroke="#FFFFFF" strokeWidth="1.5" />
+                    <text
+                      x={x}
+                      y={y - 10}
+                      textAnchor="middle"
+                      className="fill-[#0B1F3A] text-[10px] font-mono font-bold"
+                    >
+                      {m.count}
+                    </text>
                     <text
                       x={x}
                       y="118"
@@ -330,9 +370,9 @@ export function OfficerDashboard({
           </div>
 
           <div className="text-xs text-[#64748B] flex items-center justify-between pt-2 border-t border-[#E2E8F0]">
-            <span>Peak Intake Month: Dec 2026</span>
+            <span>Peak Intake Month: {peakMonth.label}</span>
             <span className="font-mono font-semibold text-[#0B1F3A] tabular-nums">
-              {monthBuckets[monthBuckets.length - 1].value} filings
+              {peakMonth.count} filings
             </span>
           </div>
         </div>
@@ -356,12 +396,12 @@ export function OfficerDashboard({
                   stroke="#0F766E"
                   strokeWidth="10"
                   strokeLinecap="round"
-                  strokeDasharray={`${Math.round((resolutionRate / 100) * 301.6)} 301.6`}
+                  strokeDasharray={`${Math.round((kpis.resolutionRate / 100) * 301.6)} 301.6`}
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="font-mono text-2xl font-bold text-[#0B1F3A] tabular-nums">
-                  {resolutionRate}%
+                  {kpis.resolutionRate}%
                 </span>
                 <span className="text-[11px] text-[#64748B]">Resolved</span>
               </div>
@@ -372,23 +412,13 @@ export function OfficerDashboard({
             <div className="flex items-center justify-between">
               <span className="text-[#475569]">IHADR Mediation</span>
               <span className="font-mono font-semibold text-[#0F766E] tabular-nums">
-                {
-                  cases.filter(
-                    (c) => c.status === 'IHADR_MEDIATION' || c.status === 'RESOLVED'
-                  ).length
-                }
+                {ihadrCount}
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-[#475569]">ADT Prosecution</span>
               <span className="font-mono font-semibold text-[#B91C1C] tabular-nums">
-                {
-                  cases.filter(
-                    (c) =>
-                      c.status === 'PROSECUTION_ADT' ||
-                      c.status === 'ADT_HEARING_AND_COMPLIANCE'
-                  ).length
-                }
+                {adtCount}
               </span>
             </div>
           </div>
@@ -439,7 +469,6 @@ export function OfficerDashboard({
                 ) : (
                   <strong className="text-[#0F766E]">{item.newState}</strong>
                 )}
-                <AlertOctagon className="w-3.5 h-3.5 text-[#CBD5E1] hidden" />
               </div>
             </div>
           ))}
